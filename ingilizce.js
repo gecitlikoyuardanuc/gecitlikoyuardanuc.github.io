@@ -3,7 +3,7 @@
 {
 const SOZ={
 // menü ve kapak
-'Geçitli köyü':'Geçitli village','Bölümler':'Sections','Haberler':'News','Vefat ve duyuru':'Notices','Hava':'Weather','Tarih':'History','Gezilecek yerler':'Places to see','Harita':'Map','Videolar':'Videos','Fotoğraflar':'Photos','Muhtarlık':'Village head','Telefonlar':'Phone numbers','Ulaşım':'Getting here',
+'Geçitli köyü':'Geçitli village','Bölümler':'Sections','Haberler':'News','Oyun':'Game','Vefat ve duyuru':'Notices','Hava':'Weather','Tarih':'History','Gezilecek yerler':'Places to see','Harita':'Map','Videolar':'Videos','Fotoğraflar':'Photos','Muhtarlık':'Village head','Telefonlar':'Phone numbers','Ulaşım':'Getting here',
 'Eski adıyla Heva. Artvin’in Ardanuç ilçesinde, 1.700 metrede, Ardahan’a çıkan yolun üzerinde bir dağ köyü.':'Formerly called Heva. A mountain village at 1,700 metres in Ardanuç, Artvin, in north-eastern Türkiye, on the road up to Ardahan.',
 'Mevsim':'Season','Yaz':'Summer','Sonbahar':'Autumn','Kış':'Winter','Gece':'Night','Gündüzü gör':'See it by day','Geceyi gör':'See it by night','Arazide uç':'Fly over the land','Köye uç':'Fly to the village','Karagöl’e uç':'Fly to Karagöl','Yaylaya uç':'Fly to the yayla','Bilinen yerler':'Local places','Köy arazisinde bilinen yerler':'Known places on village land','Öteki yerler':'Other places','Yakınlaştırma':'Zoom','Yakınlaştır':'Zoom in','Uzaklaştır':'Zoom out','Haritayı çevir':'Turn the map','↺ Çevir':'↺ Turn','Çevir ↻':'Turn ↻','Tepeden bak':'View from above','Kapat':'Close','Görüntü: Powered by':'Imagery: Powered by',
 'Geçitli Yaylası':'Geçitli Yayla','Bilbilan Geçidi':'Bilbilan Pass','Güleş köyü':'Güleş village','Burası':'Here',

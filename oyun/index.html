@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Geçitli, Güleş ve Hive Yaylası arasındaki gerçek dağ yolunda araba sürme oyunu. Telefonda ve bilgisayarda oynanır.">
+<meta name="theme-color" content="#0a4da0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a4da0'/%3E%3Cpath d='M9 28 14 5h4l5 23z' fill='%23fff'/%3E%3Cpath d='M16 8v4m0 4v4m0 4v4' stroke='%230a4da0' stroke-width='2'/%3E%3C/svg%3E">
+<title>Ardanuç Yolu</title>
+<meta name="claude:search" content="Ardanuç Yolu, tarayıcıda oynanan 3B araba sürme oyunu. Güleş, Geçitli ve Hive Yaylası arasındaki gerçek dağ yolunda serbest sürüş veya zamana karşı yarış yapılır. 3D driving game, racing simulator on a real mountain road in Artvin, Turkey, with villages, forests, traffic and day/night.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--blue:#0a4da0;--deep:#072f63;--red:#e23b2e;--w:#fff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1a2a;color:var(--w);font:500 16px/1.4 Overpass,"Segoe UI",Arial,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
+#hud{--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}canvas#c,#tch{touch-action:none}html,body{overscroll-behavior:none;-webkit-touch-callout:none}a.geri{color:#fff;display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:15px}
+.sign{background:var(--blue);border-radius:14px;box-shadow:inset 0 0 0 3px var(--blue),inset 0 0 0 6px #fff,0 8px 30px #0006}
+h1{font-weight:800;font-size:clamp(34px,4.6vw,50px);line-height:1;margin:0}
+h2{font-weight:700;font-size:15px;margin:18px 0 7px;color:#cfe0f6}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:18px;background:var(--blue);padding:24px;text-align:center}
+#load div{width:min(340px,78vw);height:12px;border-radius:6px;border:2px solid #fff;margin:auto;overflow:hidden}#lb{display:block;height:100%;width:3%;background:#fff;transition:width .3s}#load p{margin:0}
+#menu{position:fixed;inset:16px auto 16px 16px;width:min(430px,calc(100% - 32px));display:flex;flex-direction:column}
+#menu .in{overflow:auto;padding:26px 26px 8px;margin:6px 6px 0;scrollbar-width:thin}
+#menu .in>p{margin:8px 0 0;color:#dbe7f7}
+#menu .ft{padding:10px 26px 26px}
+.row{display:flex;flex-wrap:wrap;gap:7px}
+.row button,.col button{background:var(--deep);border-radius:8px;padding:8px 13px;font-weight:700;transition:background .15s}
+.col{display:grid;gap:7px}.col button{text-align:left;padding:9px 14px}.col b{display:block;font-weight:800}.col span{font-weight:500;font-size:14px;color:#c3d6ef}
+button[aria-pressed=true]{background:#fff;color:var(--blue)}button[aria-pressed=true] span{color:#3a5f8f}
+@media(hover:hover){.row button:hover,.col button:hover{background:#0d3c7c}button[aria-pressed=true]:hover{background:#fff!important}}
+#mk button{width:44px;padding:0;background:var(--c)!important;border:3px solid #fff5;border-radius:50%}#mk button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px var(--blue),0 0 0 6px #fff}
+#go,.pri{display:block;width:100%;background:var(--red);border-radius:10px;font-weight:800;font-size:20px;min-height:56px;padding:8px 16px}
+@media(hover:hover){#go:hover,.pri:hover{background:#f04c3e}}
+details{margin-top:16px;font-size:14px;color:#dbe7f7}summary{cursor:pointer;font-weight:700;padding:8px 0}details p{margin:4px 0 10px}details a{color:#fff}
+kbd{font:inherit;font-weight:800;background:#fff;color:var(--blue);border-radius:4px;padding:1px 6px}
+#keys{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:4px 0 8px}
+#hud{position:fixed;inset:var(--t) var(--r) var(--b) var(--l);pointer-events:none}#hud button{pointer-events:auto}
+#mini{position:absolute;left:16px;bottom:16px;width:210px;height:210px;border-radius:14px;border:4px solid #fff;box-shadow:0 4px 20px #0007}
+#gau{position:absolute;right:16px;bottom:10px;width:210px;text-align:center;text-shadow:0 2px 8px #000a}
+#gau svg{display:block;width:100%}#arc{transition:stroke-dashoffset .12s linear}
+#num{position:absolute;inset:52px 0 auto}#spd{font-size:62px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}#num small{display:block;font-size:15px;font-weight:700}
+#gear{display:inline-block;background:#fff;color:var(--blue);font-weight:800;border-radius:5px;padding:0 9px;margin-top:5px;font-size:18px;text-shadow:none}
+#inf{position:absolute;left:242px;bottom:16px;text-shadow:0 1px 6px #000c;font-weight:700}#inf b{display:block;font-size:24px;font-weight:800;line-height:1.1}
+#race{position:absolute;left:16px;top:16px;padding:14px 22px 12px}#rt{font-size:34px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}#race span{display:block;font-weight:700;font-size:15px}
+#btns{position:absolute;right:16px;top:16px;display:flex;gap:7px}#btns button{background:#072f63d9;border-radius:8px;padding:6px 13px;font-weight:700;font-size:14px}
+#vil{position:absolute;left:50%;top:136px;translate:-50% -30px;opacity:0;transition:.45s;padding:16px 38px 12px;text-align:center;white-space:nowrap}#vil.on{translate:-50% 0;opacity:1}#vs{font-size:34px;font-weight:800;line-height:1.1}
+#toast{position:fixed;left:50%;top:78px;translate:-50% 0;max-width:calc(100% - 32px);background:#072f63ee;border-radius:8px;padding:10px 18px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;z-index:5}#toast.on{opacity:1}
+#big{position:fixed;inset:24% 0 auto;text-align:center;font-size:clamp(80px,16vw,170px);font-weight:800;line-height:1;opacity:0;transition:opacity .2s;pointer-events:none;text-shadow:0 6px 30px #000a}#big.on{opacity:1}
+.dlg{position:fixed;inset:0;display:grid;place-items:center;background:#06152a99;padding:16px}.dlg>.sign{width:min(400px,100%);padding:30px;display:grid;gap:9px;text-align:center}.dlg .sec{background:var(--deep);border-radius:10px;font-weight:700}.dlg p{margin:0}#em{font-size:44px;font-weight:800;line-height:1.1}#et{font-size:30px;font-weight:800}
+#mapv>.sign{width:min(1240px,100%);padding:18px;text-align:left;gap:10px}#mapc{width:min(100%,calc((100vh - 124px)*2));width:min(100%,calc((100dvh - 124px)*2));margin:auto;display:block;border-radius:8px;cursor:crosshair}#mapv .tp{display:flex;justify-content:space-between;align-items:center;gap:12px}#mapv .sec{padding:8px 18px}
+#tch{display:none}
+#esri{position:fixed;right:240px;bottom:6px;font-size:13px;text-shadow:0 1px 4px #000,0 0 2px #000;z-index:1}#esri a{color:#fff}
+@media(max-width:1000px){#esri{right:8px;left:8px;bottom:0;text-align:center;font-size:11px;line-height:1.3}}
+@media(pointer:coarse){#tus{display:none}#tch{display:block}#tch button{position:absolute;bottom:20px;width:84px;height:84px;border-radius:50%;background:#072f63b3;border:3px solid #fffc;font-weight:800;font-size:17px;touch-action:none}#tch .dn{background:var(--red)}#tl{left:16px}#tr{left:112px}#tb{right:112px}#tg{right:16px}
+#mini{bottom:auto;top:16px;width:130px;height:130px}#inf{left:158px;bottom:auto;top:56px;max-width:125px;line-height:1.2}#inf b{font-size:18px}#gau{width:140px;bottom:114px}#num{inset:33px 0 auto}#spd{font-size:40px}#num small{font-size:13px}#gear{font-size:14px;margin:0}#race{top:158px;padding:12px 18px 9px}#rt{font-size:24px}#toast{top:auto;bottom:124px}#btns{right:8px;top:auto;bottom:auto;flex-direction:column}#vil{top:260px}}
+@media(pointer:coarse){#btns{top:10px}#btns button{font-size:13px;padding:4px 10px}}
+@media(pointer:coarse) and (max-width:430px){#tch button{width:76px;height:76px}#tl{left:10px}#tr{left:94px}#tb{right:94px}#tg{right:10px}}
+@media(max-height:480px){#btns{flex-direction:row}#menu{max-height:none;inset:8px auto 8px 8px;width:min(420px,60%)}#gau{right:210px;bottom:8px}#vil{top:70px}}
+@media(max-width:759px) and (min-height:481px){#menu{inset:auto 8px 8px;width:auto;max-height:64%}#menu .in{padding:20px 18px 6px}#menu .ft{padding:8px 18px 18px}#btns button{padding:6px 9px}}
+@media(max-width:620px) and (pointer:fine){#mini{width:140px;height:140px}#gau{width:150px}#num{inset:36px 0 auto}#spd{font-size:44px}#inf{left:170px}#inf b{font-size:18px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<section id="menu" class="sign" hidden>
+  <div class="in">
+    <a class="geri" href="../" id="geri" hidden>← Geçitli köyü sitesi</a>
+    <h1>Ardanuç Yolu</h1>
+    <p>Güleş, Geçitli ve yaylalar arasında 24 kilometrelik gerçek dağ yolu.</p>
+    <h2>Serbest sürüş: nereden başlayalım?</h2><div class="row" id="ms"></div>
+    <h2>Zamana karşı</h2><div class="col" id="mr"></div>
+    <h2>Araç</h2><div class="col" id="mc"></div>
+    <h2>Renk</h2><div class="row" id="mk"></div>
+    <h2>Günün saati</h2><div class="row" id="mt"></div>
+    <h2>Grafik</h2><div class="row" id="mq"></div>
+    <details id="tus"><summary>Tuşlar</summary><div id="keys">
+      <kbd>W A S D</kbd><span>veya ok tuşları: sür</span><kbd>Boşluk</kbd><span>El freni</span><kbd>C</kbd><span>Kamera</span><kbd>R</kbd><span>Yola geri koy</span><kbd>O</kbd><span>Otomatik sürüş</span><kbd>M</kbd><span>Harita ve ışınlanma</span><kbd>T</kbd><span>Günün saati</span><kbd>L</kbd><span>Farlar</span><kbd>H</kbd><span>Korna</span><kbd>N</kbd><span>Ses aç veya kapat</span><kbd>Esc</kbd><span>Duraklat</span></div></details>
+    <details><summary>Harita kaynakları</summary><p>Yollar ve köyler: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları (ODbL). Ayrıntılı görüntü açıksa Esri World Imagery'den canlı gelir ve kaydedilmez (Powered by Esri | Vantor, Earthstar Geographics, GIS User Community). Yerleşik uydu dokusu: <a href="https://s2maps.eu">Sentinel-2 cloudless</a>, EOX IT Services GmbH (değiştirilmiş Copernicus Sentinel verisi 2016 ve 2017, CC BY 4.0). Yükseklik: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014, © Airbus Defence and Space GmbH 2014-2018, Copernicus kapsamında Avrupa Birliği ve ESA tarafından sağlanmıştır). Binalar: <a href="https://github.com/microsoft/GlobalMLBuildingFootprints">Microsoft Global ML Building Footprints</a> (ODbL) ve uydu görüntüsünden çıkarılan çatı yerleri. Evlerin kat sayısı, cephesi ve rengi ile camilerin yeri temsilîdir.</p></details>
+  </div>
+  <div class="ft"><button id="go">Yola çık</button></div>
+</section>
+<div id="hud" hidden>
+  <div id="race" class="sign" hidden><span id="rn"></span><div id="rt">0:00,0</div><span id="rg"></span></div>
+  <div id="btns"><button id="bo">Otomatik</button><button id="bc">Kamera</button><button id="br">Yola koy</button><button id="bm">Harita</button><button id="bp">Duraklat</button></div>
+  <div id="vil" class="sign"><div id="vs"></div><span id="va"></span></div>
+  <canvas id="mini" width="300" height="300"></canvas>
+  <div id="inf"><b id="alt"></b><span id="rd"></span></div>
+  <div id="gau"><svg viewBox="0 0 210 170" fill="none" stroke-linecap="round"><path d="M40 148A82 82 0 1 1 170 148" stroke="#072f63cc" stroke-width="14" pathLength="240"/><path id="arc" d="M40 148A82 82 0 1 1 170 148" stroke="#fff" stroke-width="8" pathLength="240" stroke-dasharray="240 999" stroke-dashoffset="240"/></svg><div id="num"><div id="spd">0</div><small>km/sa</small><span id="gear">1</span></div></div>
+  <div id="tch"><button id="tl">Sol</button><button id="tr">Sağ</button><button id="tb">Fren</button><button id="tg">Gaz</button></div>
+</div>
+<div id="pause" class="dlg" hidden><div class="sign"><h1>Mola</h1><button class="pri" id="pr">Devam et</button><button class="sec" id="pa">Baştan başla</button><button class="sec" id="pm">Ana menü</button></div></div>
+<div id="end" class="dlg" hidden><div class="sign"><p id="en"></p><div id="em"></div><div id="et"></div><p id="eb"></p><p id="eg"></p><button class="pri" id="ea">Tekrar yarış</button><button class="sec" id="ex">Ana menü</button></div></div>
+<div id="mapv" class="dlg" hidden><div class="sign"><div class="tp"><b>Gitmek istediğin yeri seç</b><button class="sec" id="mx">Kapat</button></div><canvas id="mapc" width="1800" height="900"></canvas></div></div>
+<small id="esri" hidden>Görüntü: Powered by <a href="https://www.esri.com">Esri</a> | Vantor, Earthstar Geographics, GIS User Community</small>
+<div id="toast" role="status"></div><div id="big"></div>
+<div id="load"><h1>Ardanuç Yolu</h1><div><i id="lb"></i></div><p id="lt">Harita yükleniyor</p></div>
+<script src="ayar.js?v=0bf47283"></script>
+<script src="three.min.js?v=bc138621"></script>
+<script src="map.js?v=3fe0e4ea"></script>
+<script src="world.js?v=83bd3f8a"></script>
+<script src="game.js?v=35c2592f"></script>
+</body>
+</html>
