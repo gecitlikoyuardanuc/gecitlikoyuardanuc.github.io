@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Geçitli köyü: ziyaret istatistikleri</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Zilla+Slab:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="stil.css?v=784ce737">
+<style>
+.ozet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:36px}.ozet .big{font-size:clamp(44px,8vw,88px)}
+.gunler{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:clamp(3px,1vw,12px);height:260px;margin-top:32px;border-bottom:1px solid var(--line)}
+.gunler li{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-variant-numeric:tabular-nums;font-weight:600}
+.gunler i{display:block;width:100%;max-width:24px;height:calc(var(--o)*215px);background:var(--bar);border-radius:4px 4px 0 0}
+.gunler .bos-gun{color:var(--soft);font-weight:400}
+.tarihler{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:clamp(3px,1vw,12px);text-align:center;font-size:15px;line-height:1.25;margin-top:8px}.tarihler span{display:block;color:var(--soft);font-size:13px}
+.gruplar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px clamp(32px,6vw,90px)}
+.cubuk{margin-top:18px}.cubuk li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:8px 0}.cubuk b{font-variant-numeric:tabular-nums}
+.cubuk i{grid-column:1/-1;display:block;height:10px;width:max(calc(var(--o)*100%),2px);background:var(--bar);border-radius:0 4px 4px 0}
+.sayma{display:flex;gap:12px;align-items:center;min-height:48px;margin-top:20px;font-weight:600;cursor:pointer}.sayma input{width:24px;height:24px;flex:none}
+@media(max-width:700px){.gruplar{grid-template-columns:minmax(0,1fr)}.ozet{gap:14px}.gunler{font-size:15px;height:220px}.gunler i{height:calc(var(--o)*180px)}}
+</style>
+</head><body>
+<nav aria-label="Site"><a href="./">Geçitli</a><a href="./">Siteye dön</a></nav>
+<main>
+<section class="pine band"><h1 style="font-size:clamp(38px,6vw,68px)">Siteye kaç kişi bakıyor?</h1><p id="durum" role="status" style="margin-top:16px">Sayılar yükleniyor…</p>
+<div class="ozet" id="ozet" hidden><div><div class="big" id="s-bugun"></div><p>bugün</p></div><div><div class="big" id="s-hafta"></div><p>son 7 günde</p></div><div><div class="big" id="s-toplam"></div><p>farklı cihaz, 16 Aralık 2026’dan beri</p></div></div></section>
+<div id="icerik" hidden>
+<section class="band"><h2>Son 14 gün</h2><p style="margin-top:12px">Her cihaz günde bir kez sayılır. Günlük sayım 17 Aralık 2026’da başladı.</p><ol class="gunler" id="gunler" aria-hidden="true"></ol><ol class="tarihler" id="tarihler"></ol></section>
+<section class="band" style="padding-top:0"><div class="gruplar" id="gruplar"></div></section>
+</div>
+<section class="hay band"><h2>Sayılar hakkında</h2><p style="margin-top:16px">Ad, telefon veya e-posta gibi bilgiler toplanmaz, bu yüzden kimin girdiği görülmez. Yalnızca toplam sayılar tutulur.</p><p>Ülke, cihazın saat diliminden tahmin edilir. WhatsApp’tan gelenler çoğunlukla “Bilinmiyor” satırına düşer. Sayılar ücretsiz Abacus servisinde tutulur, yaklaşıktır.</p><label class="sayma"><input type="checkbox" id="sayma">Bu cihazı sayma</label></section>
+</main>
+<script src="icerik.js?v=e092f76f"></script>
+<script src="istatistik.js?v=7a318027"></script>
+</body></html>
