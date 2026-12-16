@@ -68,7 +68,7 @@ function buildCar(t,col,plate="08 AR 053"){
 
 /* ---------- durum ---------- */
 let R3,scene,cam,car,rig,spot,mode="load",tNow=0,acc=0,auto=false,camMode=store.get("cam",0),lights=null,muted=store.get("mute",false);
-const sel={car:store.get("car",0),col:store.get("col",0),start:store.get("start","Güleş"),race:-1};
+const sel={car:store.get("car",0),col:store.get("col",0),start:store.get("start","Geçitli"),race:-1};
 const TEL=matchMedia("(pointer:coarse)").matches;
 W.quality=store.get("q",TEL?0:2);
 const inp={st:0,th:0,br:0,hb:0},keys={},touch={l:0,r:0,g:0,b:0};
