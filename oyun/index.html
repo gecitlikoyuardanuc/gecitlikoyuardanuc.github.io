@@ -55,13 +55,15 @@ kbd{font:inherit;font-weight:800;background:#fff;color:var(--blue);border-radius
 #tch{display:none}
 #esri{position:fixed;right:240px;bottom:6px;font-size:13px;text-shadow:0 1px 4px #000,0 0 2px #000;z-index:1}#esri a{color:#fff}
 @media(max-width:1000px){#esri{right:8px;left:8px;bottom:0;text-align:center;font-size:11px;line-height:1.3}}
-@media(pointer:coarse){#tus{display:none}#tch{display:block}#tch button{position:absolute;bottom:20px;width:84px;height:84px;border-radius:50%;background:#072f63b3;border:3px solid #fffc;font-weight:800;font-size:17px;touch-action:none}#tch .dn{background:var(--red)}#tl{left:16px}#tr{left:112px}#tb{right:112px}#tg{right:16px}
-#mini{bottom:auto;top:16px;width:130px;height:130px}#inf{left:158px;bottom:auto;top:56px;max-width:125px;line-height:1.2}#inf b{font-size:18px}#gau{width:140px;bottom:114px}#num{inset:33px 0 auto}#spd{font-size:40px}#num small{font-size:13px}#gear{font-size:14px;margin:0}#race{top:158px;padding:12px 18px 9px}#rt{font-size:24px}#toast{top:auto;bottom:124px}#btns{right:8px;top:auto;bottom:auto;flex-direction:column}#vil{top:260px}}
+@media(pointer:coarse){#tus{display:none}#tch{display:block}#tch button{position:absolute;bottom:38px;width:84px;height:84px;border-radius:50%;background:#072f63b3;border:3px solid #fffc;font-weight:800;font-size:17px;touch-action:none}#tch .dn{background:var(--red)}#tl{left:16px}#tr{left:112px}#tb{right:112px}#tg{right:16px}
+#mini{bottom:auto;top:16px;width:130px;height:130px}#inf{left:158px;bottom:auto;top:56px;max-width:125px;line-height:1.2}#inf b{font-size:18px}#gau{width:140px;bottom:130px}#num{inset:33px 0 auto}#spd{font-size:40px}#num small{font-size:13px}#gear{font-size:14px;margin:0}#race{top:158px;padding:12px 18px 9px}#rt{font-size:24px}#toast{top:auto;bottom:140px}#btns{right:8px;top:auto;bottom:auto;flex-direction:column}#vil{top:260px}}
 @media(pointer:coarse){#btns{top:10px}#btns button{font-size:13px;padding:4px 10px}}
 @media(pointer:coarse) and (max-width:430px){#tch button{width:76px;height:76px}#tl{left:10px}#tr{left:94px}#tb{right:94px}#tg{right:10px}}
 @media(max-height:480px){#btns{flex-direction:row}#menu{max-height:none;inset:8px auto 8px 8px;width:min(420px,60%)}#gau{right:210px;bottom:8px}#vil{top:70px}}
 @media(max-width:759px) and (min-height:481px){#menu{inset:auto 8px 8px;width:auto;max-height:64%}#menu .in{padding:20px 18px 6px}#menu .ft{padding:8px 18px 18px}#btns button{padding:6px 9px}}
 @media(max-width:620px) and (pointer:fine){#mini{width:140px;height:140px}#gau{width:150px}#num{inset:36px 0 auto}#spd{font-size:44px}#inf{left:170px}#inf b{font-size:18px}}
+@media(pointer:coarse){#esri{bottom:calc(2px + env(safe-area-inset-bottom,0px))}}
+@media(pointer:coarse) and (max-height:480px){#gau{bottom:24px}}
 </style>
 </head>
 <body>
