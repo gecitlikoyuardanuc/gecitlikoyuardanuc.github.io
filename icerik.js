@@ -25,7 +25,8 @@ const WHATSAPP='';
 
 /* YER ADLARI: haritada görünecek yerler: [ad, enlem, boylam, açıklama]. Haritaya dokununca enlem ve boylam yazar. */
 const YERLER=[
-['Karataş',41.04007, 42.26671,'Dere kıyısındaki büyük kaya. Vikipedi’deki adı Şeytan Kale.']];
+['Karataş',41.04007, 42.26671,'Dere kıyısındaki büyük kaya. Vikipedi’deki adı Şeytan Kale.'],
+['Zalhev',41.05989,42.23100,'Altunel sülalesinin en büyük çayırları burada yer alır.']];
 
 /* HABER: [tarih, başlık, özet, kaynak, bağlantı]. En yeni en üstte. */
 const HABER=[

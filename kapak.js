@@ -59,9 +59,9 @@ O.position.y=y+.125*s;O.updateMatrix();cati.setMatrixAt(i,O.matrix);cati.setColo
 for(const m of[agac,duvar,cati]){m.frustumCulled=false;dunya.add(m)}
 // gece: köydeki güneşe göre kararır, evlerin ışıkları yanar
 let elle=null,gece=0,altin=0;const hs=document.createElement('canvas');hs.width=hs.height=32;{const g=hs.getContext('2d'),q=g.createRadialGradient(16,16,0,16,16,16);q.addColorStop(0,'#fff6d8');q.addColorStop(.25,'#ffd07a');q.addColorStop(1,'#ff9a2000');g.fillStyle=q;g.fillRect(0,0,32,32)}
-const iz=[];for(let i=0;i<en;i++){const x=ev[i*3]/600,z=ev[i*3+1]/600;if(rs(i+400)<.7&&(Math.hypot(x-A.koy[0],z-A.koy[1])<9||Math.hypot(x-A.gules[0],z-A.gules[1])<6))iz.push(x,yuk(x,z)+.12,z)}
+const iz=[];for(let i=0;i<en;i++){const x=ev[i*3]/600,z=ev[i*3+1]/600;if(rs(i+400)<.75)iz.push(x,yuk(x,z)+.05,z)}
 const ig=new T.BufferGeometry();ig.setAttribute('position',new T.BufferAttribute(new Float32Array(iz),3));
-const im_=new T.PointsMaterial({map:new T.CanvasTexture(hs),size:.62,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,fog:false}),isiklar=new T.Points(ig,im_);isiklar.frustumCulled=false;sc.add(isiklar);
+const im_=new T.PointsMaterial({map:new T.CanvasTexture(hs),size:.34,color:'#ffc872',transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,fog:false}),isiklar=new T.Points(ig,im_);isiklar.frustumCulled=false;sc.add(isiklar);
 const gunOku=()=>{const g=GUNES(Date.now()),s=elle===null?Math.max(0,Math.min(1,(1-g)/8)):+elle;gece=s;altin=elle===null&&g>-3&&g<9?1-Math.abs(g-3)/6:0;const b=s>.5;K.classList.toggle('gece',b);$('#gece').setAttribute('aria-pressed',b);$('#gece').textContent=b?'Gündüzü gör':'Geceyi gör';uyan()};
 $('#gece').onclick=()=>{elle=gece<=.5;gunOku()};setInterval(gunOku,6e4);
 // mevsim karesini gerektiğinde yükle

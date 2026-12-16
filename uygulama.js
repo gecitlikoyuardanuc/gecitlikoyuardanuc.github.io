@@ -124,6 +124,8 @@ try{await db.doc('ilanlar/'+Date.now().toString(36)+Math.random().toString(36).s
 $('#f-baslik').value=$('#f-metin').value='';d.textContent='İlan yayınlandı.'}
 catch{d.textContent='Yayınlanamadı. Düzenleme yetkiniz olmayabilir; yazdıklarınız duruyor, yeniden deneyin.'}};
 }
+// köylülerin verdiği yer adları ve hikâyeleri
+if(YERLER.length){for(const[ad,,,not]of YERLER){const l=document.createElement('li'),b=document.createElement('b'),p=document.createElement('p'),d=document.createElement('button');b.textContent=ad;p.textContent=not||'';d.className='btn';d.dataset.yer=ad;d.textContent='3B haritada gör';d.setAttribute('aria-label',ad+': 3B haritada gör');l.append(b,p,d);document.querySelector('#koyadlari ul').append(l)}document.querySelector('#koyadlari').hidden=false}
 /* ZİYARETÇİ SAYACI: her cihaz bir kez sayılır; yalnızca yayındaki adres sayar, servise ulaşılamazsa sayaç gizli kalır */
 (async()=>{try{const ad='gecitlikoyuardanuc.github.io',ls={al:()=>{try{return localStorage.getItem('sayildi')}catch{return 1}},koy:()=>{try{localStorage.setItem('sayildi','1')}catch{}}};
 const yeni=location.hostname==ad&&!ls.al(),c=await fetch(`https://abacus.jasoncameron.dev/${yeni?'hit':'get'}/${ad}/ziyaret`,{referrerPolicy:'no-referrer',credentials:'omit'});if(!c.ok)return;

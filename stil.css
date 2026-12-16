@@ -192,6 +192,7 @@ dialog{border:0;padding:0;margin:auto;width:min(1100px,94vw);background:#0a1f1a;
 .road li:nth-child(2)::before{background:var(--red);border-color:var(--red)}.road li:last-child{border-top-style:dashed}.road p{margin-top:8px}
 footer{font-size:15px}footer h2{font-size:28px;margin-bottom:16px}footer li{padding:3px 0}
 
+#koyadlari{margin-top:64px}#koyadlari h3{font-size:34px}#koyadlari ul{list-style:none;margin:20px 0 0;padding:0}#koyadlari li{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,6fr) auto;gap:8px 28px;align-items:center;padding:20px 0;border-top:1px solid #12382f40}#koyadlari b{font:600 28px/1.2 "Zilla Slab",serif}@media(max-width:700px){#koyadlari li{grid-template-columns:minmax(0,1fr)}#koyadlari .btn{justify-self:start;margin-top:6px}}
 .sayac{margin-top:56px;max-width:none;text-align:center;font-size:19px}.sayac[hidden]{display:none}.sayac b{display:block;font:600 clamp(48px,7vw,76px)/1 "Zilla Slab",serif;color:var(--hay);font-variant-numeric:tabular-nums}.sayac small{display:block;margin-top:6px;font-size:15px}
 .imza{margin-top:56px;padding-top:24px;border-top:1px solid #ffffff50;max-width:none;text-align:center;font-size:17px}.imza b{font:600 22px "Zilla Slab",serif;color:var(--hay)}
 /* kaydırdıkça geçişler */
