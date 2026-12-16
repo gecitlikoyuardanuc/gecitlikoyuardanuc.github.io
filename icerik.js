@@ -1,6 +1,6 @@
 /* KAPAK GÖRÜNTÜSÜ: site kendi adresinde yayınlanınca location.arcgis.com'dan alınan anahtarı tırnakların arasına yapıştırın.
    Boşken yüksek çözünürlüklü görüntü yalnızca bu bilgisayardaki denemede açılır. */
-const ESRI_ANAHTAR='';
+const ESRI_ANAHTAR='AAPTaP1NAuJE3F2k2Cj0h4MVEYg..79gkCwifSczmG6-lCyk0Ae1nKdoApf8aUU9hWImG-t_hk8LQ1yuWptTxnVAQTaUM13yQzIdaM403Jxnl4wsc0K9UJ9MYrOCGmqUkC1oYj5vp3JdTq5HGzkKCX0yMMGSEY5-8wo27bRdaIjNrrsFt5CV4NzyQQGWGv-e4BBEv7YS3YxKj8xOeGjOk5Blv_ivVeBy2FaQoQtJY4bwSIBE6XIUy-j9kU1wtL9HHMQAL1FMNfzZEYwjC64K3AT1_9TTvXtZY';
 
 /* SİTENİN İÇERİĞİ: haber, fotoğraf ve video eklemek için yalnızca bu dosyayı düzenleyin. */
 

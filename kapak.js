@@ -77,7 +77,7 @@ const hv={kar:null,yag:0,bulut:0,pus:0},havaOku=()=>{const c=window.HAVA;if(!c)r
 const YER={koy:{p:A.koy,d:31,y:11.5,a:-1.2},gol:{p:A.gol,d:12,y:4.6,a:-1.5},yayla:{p:A.yayla,d:14,y:5.5,a:-1.6}};
 // yüksek çözünürlüklü görüntü: karolar Esri'den canlı gelir, hiçbir yere kaydedilmez
 const hedef=new T.Vector3(),yerel=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-const karo=(z,x,y)=>ESRI_ANAHTAR?`https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?token=${encodeURIComponent(ESRI_ANAHTAR)}`:`https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
+const karo=(z,x,y)=>ESRI_ANAHTAR&&!yerel?`https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?token=${encodeURIComponent(ESRI_ANAHTAR)}`:`https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
 // x,z: merkez (dünya birimi), b: yarı genişlik, z: yakınlık düzeyi
 const net=async(x,zz,b,z)=>{const f=2**(z-13),s=A.kutu[2]*f,X=(A.kutu[0]*f)+(x-b+50)/100*s,Y=(A.kutu[1]*f)+(zz-b+50)/100*s,B=Math.round(b/50*s);
 const cv=document.createElement('canvas');cv.width=cv.height=B;const g=cv.getContext('2d'),L=[];
