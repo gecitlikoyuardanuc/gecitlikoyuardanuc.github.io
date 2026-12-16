@@ -1,2 +1,2 @@
-// Esri (ArcGIS Location Platform) anahtarı. Boşken ayrıntılı görüntü yalnızca localhost'ta açılır.
-window.ESRI_ANAHTAR='';
+// Esri anahtarı burada durmaz, sitenin icerik.js dosyasından okunur.
+window.ESRI_AYAR='../icerik.js';

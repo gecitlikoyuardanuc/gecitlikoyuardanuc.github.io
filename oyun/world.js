@@ -138,9 +138,15 @@ const ctex=(c,rep)=>{const t=new T3.CanvasTexture(c);t.colorSpace=T3.SRGBColorSp
 let macro,detailTex,macroTex,lumPx=null,lumAvg=null;
 // Yüksek çözünürlüklü görüntü Esri'den canlı gelir, hiçbir yere kaydedilmez. Köy sitesindeki kuralın aynısı:
 // anahtar yoksa yalnızca bu bilgisayarda (localhost) çalışır; yayında ESRI_ANAHTAR gerekir (ayar.js).
-const ESRI_KEY=window.ESRI_ANAHTAR||"",ESRI_OK=!!ESRI_KEY||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!/esri=0/.test(location.search),TX=10110,TY=6138;
+let ESRI_KEY=window.ESRI_ANAHTAR||"";const esriOk=()=>!!ESRI_KEY||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!/esri=0/.test(location.search),TX=10110,TY=6138;
+// Köy sitesinde anahtar oyuna kopyalanmaz; sitenin kendi ayar dosyasından (icerik.js) okunur, orada değişirse burada da değişir.
+async function esriAnahtar(){
+  if(ESRI_KEY||!window.ESRI_AYAR||/esri=0/.test(location.search))return;
+  try{const r=await fetch(window.ESRI_AYAR,{signal:AbortSignal.timeout?.(6000)});ESRI_KEY=r.ok&&(await r.text()).match(/^const ESRI_ANAHTAR='([^']*)'/m)?.[1]||""}catch{}
+}
+W.karo=0;const KARO_SINIR=4000;let karoHata=0; // bir açılışta en çok bu kadar kare istenir
 const esriUrl=(z,x,y)=>ESRI_KEY?`https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?token=${encodeURIComponent(ESRI_KEY)}`:`https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
-const tileImg=(z,x,y)=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin="anonymous";const t=setTimeout(()=>{i.src="";no(Error("zaman aşımı"))},12000);i.onload=()=>{clearTimeout(t);ok(i)};i.onerror=()=>{clearTimeout(t);no(Error("karo gelmedi"))};i.src=esriUrl(z,x,y)});
+const tileImg=(z,x,y)=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin="anonymous";const t=setTimeout(()=>{i.src="";no(Error("zaman aşımı"))},12000);W.karo++;i.onload=()=>{clearTimeout(t);karoHata=0;ok(i)};i.onerror=()=>{clearTimeout(t);karoHata++;no(Error("karo gelmedi"))};i.src=esriUrl(z,x,y)});
 async function esriBase(z,prog){ // bütün haritanın tabanı
   const f=2**(z-14),nx2=8*f,ny2=4*f,L=[];for(let j=0;j<ny2;j++)for(let i=0;i<nx2;i++)L.push([i,j]);
   const c=document.createElement("canvas");c.width=nx2*256;c.height=ny2*256;const g=c.getContext("2d"),tot=L.length;let bad=0,done=0;
@@ -148,8 +154,8 @@ async function esriBase(z,prog){ // bütün haritanın tabanı
   if(bad)throw Error(bad+" karo gelmedi");return c;
 }
 async function initTextures(maxTex,prog=()=>{}){
-  let im=null;
-  if(ESRI_OK)try{im=await esriBase(W.quality&&maxTex>=4096?15:14,prog);W.esri=true}catch(e){console.warn("Esri görüntüsü gelmedi, yerleşik uydu dokusu kullanılıyor",e)}
+  let im=null;await esriAnahtar();
+  if(esriOk())try{im=await esriBase(W.quality&&maxTex>=4096?15:14,prog);W.esri=true}catch(e){console.warn("Esri görüntüsü gelmedi, yerleşik uydu dokusu kullanılıyor",e)}
   if(!im){im=new Image();im.src=MAPD.sat;await im.decode()}
   if(W.esri){ // ağaç yerleri için parlaklık haritası ve çevre ortalaması
     const w=4096,h=2048,d=cv(w,h,g=>g.drawImage(im,0,0,w,h)).getContext("2d").getImageData(0,0,w,h).data,aw=256,ah=128,ac=new Float32Array(aw*ah);lumPx=new Uint8Array(w*h);
@@ -242,7 +248,7 @@ function pick(n,d){
   while(t&&!t.mat)t=t.p;if(t)t.hu=terrT;const m=t?t.mat:terrMat;if(n.mesh.material!==m)n.mesh.material=m;
 }
 function hrPump(){
-  if(hrBusy<6&&hrWant.size){const q=[...hrWant].sort((a,b)=>a[1]+a[0].l*25-b[1]-b[0].l*25);for(const[n]of q){if(hrBusy>=6)break;hrLoad(n)}}
+  if(hrBusy<6&&hrWant.size&&(!ESRI_KEY||W.karo<KARO_SINIR&&karoHata<24)){const q=[...hrWant].sort((a,b)=>a[1]+a[0].l*25-b[1]-b[0].l*25);for(const[n]of q){if(hrBusy>=6)break;hrLoad(n)}}
   const cap=W.quality?170:60;
   if(terrT%90===0&&hrLive.size>cap){const o=[...hrLive].filter(n=>terrT-n.hu>240).sort((a,b)=>a.hu-b.hu);for(const n of o.slice(0,hrLive.size-cap)){for(const q of terrLive)if(q.mesh.material===n.mat)q.mesh.material=terrMat;n.tex.dispose();n.mat.dispose();n.mat=n.tex=null;n.hs=0;hrLive.delete(n)}}
 }
