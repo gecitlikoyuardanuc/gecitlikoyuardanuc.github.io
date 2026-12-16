@@ -30,6 +30,6 @@ $('#y-kon').textContent='Konum: '+kon};
 c.onclick=e=>{const r=c.getBoundingClientRect();sec((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)};
 c.onkeydown=e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d){e.preventDefault();sec(P[0]+d[0]*.01,P[1]+d[1]*.01)}};
 $('#yerf').onsubmit=e=>{e.preventDefault();const n=$('#y-not').value.trim();
-open(WA(`Geçitli köyü haritası için yer adı\nAd: ${$('#y-ad').value.trim()}\n${n?'Hikâyesi: '+n+'\n':''}Konum: ${kon}\nhttps://www.google.com/maps?q=${kon.replace(' ','')}`),'_blank','noopener')};
+open(WA(document.documentElement.lang=='en'?`Place name for the Geçitli village map\nName: ${$('#y-ad').value.trim()}\n${n?'Story: '+n+'\n':''}Location: ${kon}\nhttps://www.google.com/maps?q=${kon.replace(' ','')}`:`Geçitli köyü haritası için yer adı\nAd: ${$('#y-ad').value.trim()}\n${n?'Hikâyesi: '+n+'\n':''}Konum: ${kon}\nhttps://www.google.com/maps?q=${kon.replace(' ','')}`),'_blank','noopener')};
 window.YERSEC=sec;sec(...koy);
 }
