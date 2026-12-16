@@ -192,6 +192,7 @@ dialog{border:0;padding:0;margin:auto;width:min(1100px,94vw);background:#0a1f1a;
 .road li:nth-child(2)::before{background:var(--red);border-color:var(--red)}.road li:last-child{border-top-style:dashed}.road p{margin-top:8px}
 footer{font-size:15px}footer h2{font-size:28px;margin-bottom:16px}footer li{padding:3px 0}
 
+.sayac{margin-top:56px;max-width:none;text-align:center;font-size:19px}.sayac[hidden]{display:none}.sayac b{display:block;font:600 clamp(48px,7vw,76px)/1 "Zilla Slab",serif;color:var(--hay);font-variant-numeric:tabular-nums}.sayac small{display:block;margin-top:6px;font-size:15px}
 .imza{margin-top:56px;padding-top:24px;border-top:1px solid #ffffff50;max-width:none;text-align:center;font-size:17px}.imza b{font:600 22px "Zilla Slab",serif;color:var(--hay)}
 /* kaydırdıkça geçişler */
 @supports (animation-timeline:view()){@media(prefers-reduced-motion:no-preference){

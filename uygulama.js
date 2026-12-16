@@ -124,3 +124,7 @@ try{await db.doc('ilanlar/'+Date.now().toString(36)+Math.random().toString(36).s
 $('#f-baslik').value=$('#f-metin').value='';d.textContent='İlan yayınlandı.'}
 catch{d.textContent='Yayınlanamadı. Düzenleme yetkiniz olmayabilir; yazdıklarınız duruyor, yeniden deneyin.'}};
 }
+/* ZİYARETÇİ SAYACI: her cihaz bir kez sayılır; yalnızca yayındaki adres sayar, servise ulaşılamazsa sayaç gizli kalır */
+(async()=>{try{const ad='gecitlikoyuardanuc.github.io',ls={al:()=>{try{return localStorage.getItem('sayildi')}catch{return 1}},koy:()=>{try{localStorage.setItem('sayildi','1')}catch{}}};
+const yeni=location.hostname==ad&&!ls.al(),c=await fetch(`https://abacus.jasoncameron.dev/${yeni?'hit':'get'}/${ad}/ziyaret`,{referrerPolicy:'no-referrer',credentials:'omit'});if(!c.ok)return;
+const n=(await c.json()).value;if(!(n>0))return;if(yeni)ls.koy();document.querySelector('#sayac b').textContent=n.toLocaleString('tr-TR');document.querySelector('#sayac').hidden=false}catch{}})();
