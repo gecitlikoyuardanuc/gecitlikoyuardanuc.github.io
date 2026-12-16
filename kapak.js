@@ -3,7 +3,9 @@ const K=$('#ust'),bu=new Date().getMonth();
 let mev=bu>10||bu<3?'kis':bu>7?'guz':'yaz',yer='koy',zum=1,el=0,egim=1,yakinKare=()=>{},secti=false,uyan=()=>{},doku=()=>{};
 const isaret=()=>{K.dataset.m=mev;
 $$('#mev button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==mev));
-$$('#uc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==yer))};isaret();
+$$('#uc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==yer));const b=/^y\d/.test(yer);$('#bil').setAttribute('aria-pressed',b);if(!b)bilAc(0)};
+// bilinen yerler kutusu: 0 kapalı, 1 liste, 2 seçilen yer
+const bilAc=n=>{$('#bilkutu').hidden=!n;$('#billis').hidden=n!=1;$('#bilyer').hidden=n!=2;$('#bil').setAttribute('aria-expanded',n==1)};isaret();
 $('#mev').onclick=e=>{const b=e.target.closest('button');if(b){secti=true;mev=b.dataset.v;isaret();doku();uyan()}};
 let ad=false,isaretli=false,hiz=2,tut=null,serbest=()=>{};const git=v=>{if(ad&&v!='sec'){serbest(v);v='sec'}yer=v;el=0;egim=1;zum=1;isaret();yakinKare();uyan()};
 $('#uc').onclick=e=>{const b=e.target.closest('button');if(b)git(b.dataset.v)};
@@ -102,7 +104,11 @@ const pins=[['koy','Geçitli','ana'],['gol','Karagöl',''],['yayla','Geçitli Ya
 const e=document.createElement('div');e.className='pin '+c;e.dataset.k=k;e.innerHTML='<b>'+t+'</b>';K.append(e);
 return{e,k,v:new T.Vector3(A[k][0],yuk(...A[k])+.15,A[k][1])}});
 YERLER.forEach((y,i)=>YER['y'+i]={p:A['y'+i],d:10,y:4.6,a:-1.2});
-$$('[data-yer]').forEach(b=>b.onclick=()=>{const i=YERLER.findIndex(y=>y[0]==b.dataset.yer);if(i>=0){git('y'+i);K.scrollIntoView({behavior:'instant'});scrollTo({top:0,behavior:'instant'})}});
+const yerAc=i=>{git('y'+i);$('#bilyer h2').textContent=YERLER[i][0];$('#bilyer p').textContent=YERLER[i][3]||'';bilAc(2);scrollTo({top:0,behavior:'instant'})};
+$$('[data-yer]').forEach(b=>b.onclick=()=>{const i=YERLER.findIndex(y=>y[0]==b.dataset.yer);if(i>=0)yerAc(i)});
+YERLER.map((y,i)=>[y[0],i]).sort((m,n)=>m[0].localeCompare(n[0],'tr')).forEach(([t,i])=>{const l=document.createElement('li'),b=document.createElement('button');b.textContent=t;b.onclick=()=>{yerAc(i);$('#bilgeri').focus({preventScroll:true})};l.append(b);$('#billis ul').append(l)});
+$('#bilg').hidden=!YERLER.length;const liste=()=>{bilAc(1);$('#billis button').focus({preventScroll:true})},bilKapat=()=>{bilAc(0);$('#bil').focus({preventScroll:true})};
+$('#bil').onclick=()=>$('#billis').hidden||$('#bilkutu').hidden?liste():bilKapat();$('#bilgeri').onclick=liste;$('#bilkapat').onclick=bilKapat;$('#bilkutu').onkeydown=e=>{if(e.key=='Escape')bilKapat()};
 const h=new T.Vector3(A.koy[0],yuk(...A.koy),A.koy[1]),q=new T.Vector3(),renk=new T.Color();
 let a=YER.koy.a-.9,d=48,y=24,gw=0,gh=0,gor=true,ist=0,eski=0,kis=mev=='kis'?1:0,kO=0;
 const SIS={yaz:'#b9d9e6',guz:'#efd9ae',kis:'#cfdde6'},GOK={yaz:'#5d9cc4',guz:'#c9a37c',kis:'#8fb0c4'};
@@ -124,7 +130,7 @@ if(!SAKIN&&km.opacity>.02){for(let i=0;i<kn;i++){kp[i*3+1]-=dt*1.1;kp[i*3]+=Math
 r.render(sc,cam);
 const dolu=[];
 for(const P of pins.slice().sort((m,n)=>(n.k==yer)-(m.k==yer))){q.copy(P.v);q.y*=U.rise.value;const uz=q.distanceTo(cam.position);q.project(cam);const X=(q.x+1)/2*gw,Y=(1-q.y)/2*gh;
-const sig=(P.k!='sec'||(ad&&isaretli))&&U.gr.value>.9&&q.z<1&&uz<62&&X>70&&X<gw-90&&Y>70&&Y<gh*(ad?.95:.62)&&!dolu.some(([m,n])=>Math.abs(m-X)<130&&Math.abs(n-Y)<36);if(sig)dolu.push([X,Y]);
+const sig=(P.k!='sec'||(ad&&isaretli))&&(ad||P.k==yer||!/^y\d/.test(P.k))&&U.gr.value>.9&&q.z<1&&uz<62&&X>70&&X<gw-90&&Y>70&&Y<gh*(ad?.95:.62)&&!dolu.some(([m,n])=>Math.abs(m-X)<130&&Math.abs(n-Y)<36);if(sig)dolu.push([X,Y]);
 P.e.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`;P.e.style.opacity=sig?1:0}
 if(!SAKIN)ist=requestAnimationFrame(kare)};
 uyan=()=>{if(SAKIN)kare(performance.now());else if(!ist)ist=requestAnimationFrame(kare)};

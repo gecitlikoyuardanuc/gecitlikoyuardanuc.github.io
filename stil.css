@@ -56,6 +56,10 @@ nav a:first-child{font:600 22px "Zilla Slab",serif;margin-right:auto}
 .facts dt{font-size:15px;color:#c9dbd3}.facts dd{margin:0;font:600 clamp(24px,3.6vw,44px)/1.1 "Zilla Slab",serif;font-variant-numeric:lining-nums;white-space:nowrap}
 
 /* kapakta yer adı ekleme */
+.bilkutu{position:absolute;z-index:3;top:20px;left:var(--yan);width:min(360px,calc(100% - 2*var(--yan)));max-height:46%;overflow:auto;overscroll-behavior:contain;padding:18px 20px;background:#fff;color:#14231f}.bilkutu[hidden],.bilkutu [hidden],#bilg[hidden],.adlama .bilkutu,.adlama #bilg{display:none!important}
+.bilkutu h2{font-size:28px;line-height:1.15;padding-right:44px}.bilkutu ul{list-style:none;margin:10px 0 0;padding:0}.bilkutu li button{width:100%;min-height:48px;padding:10px 0;border:0;border-top:1px solid #12382f30;background:none;color:inherit;text-align:left;font-weight:600;font-size:19px;cursor:pointer}.bilkutu li button:hover{color:#a93a1f}
+.hero .bilkutu p{margin:8px 0 14px;font-size:17px;text-shadow:none}.bilkutu .kpt{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;background:none;color:inherit;font-size:28px;line-height:1;cursor:pointer}
+@media(max-width:700px){.bilkutu{top:12px;left:16px;right:16px;width:auto;padding:14px 16px}.hero:has(.bilkutu:not([hidden])) .canli{visibility:hidden}}
 .adbar,.adpanel{display:none}
 .adlama .adbar{display:flex;position:absolute;z-index:4;inset:0 0 auto;align-items:center;justify-content:space-between;gap:16px;padding:12px var(--yan);background:#12382fe6}
 .hero .adbar p{margin:0;font-size:20px;font-weight:600;max-width:none;line-height:1.3}
@@ -229,3 +233,4 @@ h2,.gir{animation:gir linear both;animation-timeline:view();animation-range:entr
 .sahne .dik .on{position:absolute;z-index:1;right:max(6vw,calc((100vw - 1300px)/2));top:0;width:auto;height:100%;object-fit:contain}
 .sahne .dik.ac .on{animation:belir 1.1s ease-out both}@keyframes belir{from{transform:translateX(60px)}}
 .sahne .dik figcaption{background:none;padding-right:calc(var(--yan) + 480px)}}
+@media(min-width:701px){.hero .canli{top:20px;bottom:auto}}
