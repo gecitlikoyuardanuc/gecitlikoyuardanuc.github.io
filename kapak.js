@@ -82,7 +82,7 @@ const karo=(z,x,y)=>ESRI_ANAHTAR&&!yerel?`https://ibasemaps-api.arcgis.com/arcgi
 const net=async(x,zz,b,z)=>{const f=2**(z-13),s=A.kutu[2]*f,X=(A.kutu[0]*f)+(x-b+50)/100*s,Y=(A.kutu[1]*f)+(zz-b+50)/100*s,B=Math.round(b/50*s);
 const cv=document.createElement('canvas');cv.width=cv.height=B;const g=cv.getContext('2d'),L=[];
 for(let i=Math.floor(X/256);i*256<X+B;i++)for(let j=Math.floor(Y/256);j*256<Y+B;j++)L.push([i,j]);
-let yok=0;await Promise.all([...Array(12)].map(async()=>{for(let k;k=L.pop();){await new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{g.drawImage(im,Math.round(k[0]*256-X),Math.round(k[1]*256-Y));ok()};im.onerror=()=>{yok++;ok()};im.src=karo(z,...k)})}}));
+let yok=0;await Promise.all([...Array(12)].map(async()=>{for(let k;k=L.pop();){await new Promise(ok=>{let hak=3;const iste=()=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{g.drawImage(im,Math.round(k[0]*256-X),Math.round(k[1]*256-Y));ok()};im.onerror=()=>{if(--hak)setTimeout(iste,(3-hak)*900);else{yok++;ok()}};im.src=karo(z,...k)};iste()})}}));
 if(yok>4)throw Error(yok+' karo gelmedi');
 const t=new T.CanvasTexture(cv);t.anisotropy=r.capabilities.getMaxAnisotropy();t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;return t};
 const yk2={};let netNo=0,netEski=null;let acik=false;
