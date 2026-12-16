@@ -118,7 +118,8 @@ const EN=dil=='en',dugme=document.querySelector('#dil');
 // dil değişince okunan bölümde kalınır
 dugme.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();const b=document.querySelector('nav a.on');location.href='?lang='+(EN?'tr':'en')+(scrollY>300&&b?b.hash:'')};
 
-if(P&&location.hash.length>1){const git=()=>document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});addEventListener('load',()=>{git();setTimeout(git,60)},{once:true})}
+if(P&&location.hash.length>1){const git=()=>document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});// yazı tipi ve hava gelince sayfa uzar; okuyan dokunana kadar bölümün başında tut
+const z=setInterval(git,150),dur=()=>clearInterval(z);git();setTimeout(dur,4000);for(const n of['wheel','touchstart','pointerdown','keydown'])addEventListener(n,dur,{once:true,passive:true})}
 
 if(EN){
 const cevir=(s,d)=>{const t=s.trim();if(!t)return s;let y=Object.hasOwn(SOZ,t)?SOZ[t]:null;
