@@ -20,6 +20,9 @@ say('yer',(Intl.DateTimeFormat().resolvedOptions().timeZone||'').match(/Istanbul
 say('kaynak','kaynak-'+(/instagram/i.test(s)?'instagram':/facebook|FBA[NV]|fb\.com/i.test(s)?'facebook':/(^|\.)google\./.test(h)?'google':!h||h==location.hostname?'bilinmiyor':'diger'))}
 if(document.documentElement.lang=='en')say('dil-en');
 
+// şu anda sitede (bkz. sitede.js)
+sitede(n=>{document.querySelector('#sitede b').textContent=n;document.querySelector('#sitede').hidden=!n},YAYIN&&!al('sayma'));
+
 // hangi yerlere bakıldı
 const kisa=t=>'yer-'+t.toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g,c=>'cgiosuaiu'['çğıöşüâîû'.indexOf(c)]).replace(/[^a-z0-9]+/g,'-').slice(0,50);
 document.addEventListener('click',e=>{const b=e.target.closest?.('#uc button,#gol3b,[data-yer],#billis li button');if(!b)return;

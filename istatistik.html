@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Zilla+Slab:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="stil.css?v=784ce737">
+<link rel="stylesheet" href="stil.css?v=11c5a085">
 <style>
 .ozet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:36px}.ozet .big{font-size:clamp(44px,8vw,88px)}
 .gunler{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:clamp(3px,1vw,12px);height:260px;margin-top:32px;border-bottom:1px solid var(--line)}
@@ -22,13 +22,15 @@
 <nav aria-label="Site"><a href="./">Geçitli</a><a href="./">Siteye dön</a></nav>
 <main>
 <section class="pine band"><h1 style="font-size:clamp(38px,6vw,68px)">Siteye kaç kişi bakıyor?</h1><p id="durum" role="status" style="margin-top:16px">Sayılar yükleniyor…</p>
+<p class="sitede" id="sitede" hidden><b></b> kişi şu anda sitede</p>
 <div class="ozet" id="ozet" hidden><div><div class="big" id="s-bugun"></div><p>bugün</p></div><div><div class="big" id="s-hafta"></div><p>son 7 günde</p></div><div><div class="big" id="s-toplam"></div><p>farklı cihaz, 16 Aralık 2026’dan beri</p></div></div></section>
 <div id="icerik" hidden>
 <section class="band"><h2>Son 14 gün</h2><p style="margin-top:12px">Her cihaz günde bir kez sayılır. Günlük sayım 17 Aralık 2026’da başladı.</p><ol class="gunler" id="gunler" aria-hidden="true"></ol><ol class="tarihler" id="tarihler"></ol></section>
 <section class="band" style="padding-top:0"><div class="gruplar" id="gruplar"></div></section>
 </div>
-<section class="hay band"><h2>Sayılar hakkında</h2><p style="margin-top:16px">Ad, telefon veya e-posta gibi bilgiler toplanmaz, bu yüzden kimin girdiği görülmez. Yalnızca toplam sayılar tutulur.</p><p>Ülke, cihazın saat diliminden tahmin edilir. WhatsApp’tan gelenler çoğunlukla “Bilinmiyor” satırına düşer. Sayılar ücretsiz Abacus servisinde tutulur, yaklaşıktır.</p><label class="sayma"><input type="checkbox" id="sayma">Bu cihazı sayma</label></section>
+<section class="hay band"><h2>Sayılar hakkında</h2><p style="margin-top:16px">Ad, telefon veya e-posta gibi bilgiler toplanmaz, bu yüzden kimin girdiği görülmez. Yalnızca toplam sayılar tutulur.</p><p>Ülke, cihazın saat diliminden tahmin edilir. WhatsApp’tan gelenler çoğunlukla “Bilinmiyor” satırına düşer. “Şu anda sitede” sayısı, köy sayfası ekranında açık olanları gösterir; bu istatistik sayfasına bakanlar sayılmaz. Toplamlar ücretsiz Abacus servisinde tutulur, canlı sayı ücretsiz EMQX servisiyle bulunur. Hepsi yaklaşıktır.</p><label class="sayma"><input type="checkbox" id="sayma">Bu cihazı sayma</label></section>
 </main>
 <script src="icerik.js?v=e092f76f"></script>
-<script src="istatistik.js?v=7a318027"></script>
+<script src="sitede.js?v=5dcea42a"></script>
+<script src="istatistik.js?v=5e3fcdca"></script>
 </body></html>
