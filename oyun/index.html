@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="description" content="Geçitli, Güleş ve Hive Yaylası arasındaki gerçek dağ yolunda araba sürme oyunu. Telefonda ve bilgisayarda oynanır.">
+<meta name="description" content="Ardanuç, Güleş, Geçitli ve Hive Yaylası arasındaki gerçek dağ yolunda araba sürme oyunu. Telefonda ve bilgisayarda oynanır.">
 <meta name="theme-color" content="#0a4da0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a4da0'/%3E%3Cpath d='M9 28 14 5h4l5 23z' fill='%23fff'/%3E%3Cpath d='M16 8v4m0 4v4m0 4v4' stroke='%230a4da0' stroke-width='2'/%3E%3C/svg%3E">
 <title>Ardanuç Yolu</title>
-<meta name="claude:search" content="Ardanuç Yolu, tarayıcıda oynanan 3B araba sürme oyunu. Güleş, Geçitli ve Hive Yaylası arasındaki gerçek dağ yolunda serbest sürüş veya zamana karşı yarış yapılır. 3D driving game, racing simulator on a real mountain road in Artvin, Turkey, with villages, forests, traffic and day/night.">
+<meta name="claude:search" content="Ardanuç Yolu, tarayıcıda oynanan 3B araba sürme oyunu. Ardanuç ilçe merkezi, Güleş, Geçitli ve Hive Yaylası arasındaki gerçek dağ yolunda serbest sürüş veya zamana karşı yarış yapılır. 3D driving game, racing simulator on a real mountain road in Artvin, Turkey, with villages, forests, traffic and day/night.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;800&display=swap">
 <style>
 :root{color-scheme:dark;--blue:#0a4da0;--deep:#072f63;--red:#e23b2e;--w:#fff}
@@ -60,7 +60,7 @@ kbd{font:inherit;font-weight:800;background:#fff;color:var(--blue);border-radius
 @media(pointer:coarse){#btns{top:10px}#btns button{font-size:13px;padding:4px 10px}}
 @media(pointer:coarse) and (max-width:430px){#tch button{width:76px;height:76px}#tl{left:10px}#tr{left:94px}#tb{right:94px}#tg{right:10px}}
 @media(max-height:480px){#btns{flex-direction:row}#menu{max-height:none;inset:8px auto 8px 8px;width:min(420px,60%)}#gau{right:210px;bottom:8px}#vil{top:70px}}
-@media(max-width:759px) and (min-height:481px){#menu{inset:auto 8px 8px;width:auto;max-height:64%}#menu .in{padding:20px 18px 6px}#menu .ft{padding:8px 18px 18px}#btns button{padding:6px 9px}}
+@media(max-width:759px) and (min-height:481px){#menu{inset:auto 8px calc(36px + env(safe-area-inset-bottom,0px));width:auto;max-height:64%}#menu .in{padding:20px 18px 6px}#menu .ft{padding:8px 18px 18px}#btns button{padding:6px 9px}}
 @media(max-width:620px) and (pointer:fine){#mini{width:140px;height:140px}#gau{width:150px}#num{inset:36px 0 auto}#spd{font-size:44px}#inf{left:170px}#inf b{font-size:18px}}
 @media(pointer:coarse){#esri{bottom:calc(2px + env(safe-area-inset-bottom,0px))}}
 @media(pointer:coarse) and (max-height:480px){#gau{bottom:24px}}
@@ -72,7 +72,7 @@ kbd{font:inherit;font-weight:800;background:#fff;color:var(--blue);border-radius
   <div class="in">
     <a class="geri" href="../" id="geri" hidden>← Geçitli köyü sitesi</a>
     <h1>Ardanuç Yolu</h1>
-    <p>Güleş, Geçitli ve yaylalar arasında 24 kilometrelik gerçek dağ yolu.</p>
+    <p>Ardanuç’tan Geçitli’ye ve yaylalara 41 kilometrelik gerçek dağ yolu.</p>
     <h2>Serbest sürüş: nereden başlayalım?</h2><div class="row" id="ms"></div>
     <h2>Zamana karşı</h2><div class="col" id="mr"></div>
     <h2>Araç</h2><div class="col" id="mc"></div>
@@ -102,8 +102,9 @@ kbd{font:inherit;font-weight:800;background:#fff;color:var(--blue);border-radius
 <div id="load"><h1>Ardanuç Yolu</h1><div><i id="lb"></i></div><p id="lt">Harita yükleniyor</p></div>
 <script src="ayar.js?v=f126b509"></script>
 <script src="three.min.js?v=bc138621"></script>
-<script src="map.js?v=3fe0e4ea"></script>
-<script src="world.js?v=c434953b"></script>
-<script src="game.js?v=0c27bd45"></script>
+<script src="map.js?v=bcae733b"></script>
+<script src="world.js?v=942d44b3"></script>
+<script src="sehir.js?v=babb7bc5"></script>
+<script src="game.js?v=5f05f529"></script>
 </body>
 </html>

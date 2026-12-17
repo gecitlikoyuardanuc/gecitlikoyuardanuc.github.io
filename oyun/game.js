@@ -76,10 +76,10 @@ const newCar=()=>({x:0,y:0,z:0,yaw:0,vx:0,vz:0,vy:0,r:0,st:0,vf:0,vl:0,gy:0,air:
 car=newCar();
 function putCar(x,z,yaw){Object.assign(car,newCar(),{x,z,yaw,C:CARS[sel.car]});car.y=car.gy=physH(x,z,1e9);snapCam=true}
 let snapCam=true;
-function putOnRoute(s,dir=1){const o=routeAt(s),yaw=o.yaw+(dir>0?0:Math.PI);putCar(o.x-Math.cos(yaw)*2,o.z+Math.sin(yaw)*2,yaw)}
+function putOnRoute(s,dir=1){const o=routeAt(s),yaw=o.yaw+(dir>0?0:Math.PI);putCar(o.x-Math.cos(yaw)*o.l,o.z+Math.sin(yaw)*o.l,yaw)}
 function toRoad(x,z,keepYaw){ // en yakın yola koy
   let b=-1,bd=1e12,bt=0;for(let i=0;i<sa.length;i++){const a=sa[i],ex=nx[sb[i]]-nx[a],ez=nz[sb[i]]-nz[a],t=clamp(((x-nx[a])*ex+(z-nz[a])*ez)/(ex*ex+ez*ez+1e-6),0,1),d=(nx[a]+ex*t-x)**2+(nz[a]+ez*t-z)**2;if(d<bd){bd=d;b=i;bt=t}}
-  const a=sa[b],q=sb[b];let yaw=Math.atan2(nx[q]-nx[a],nz[q]-nz[a]);if(keepYaw!==undefined&&Math.abs(wrap(yaw-keepYaw))>Math.PI/2)yaw+=Math.PI;const o=sc[b]===0?2:0;
+  const a=sa[b],q=sb[b];let yaw=Math.atan2(nx[q]-nx[a],nz[q]-nz[a]);if(keepYaw!==undefined&&Math.abs(wrap(yaw-keepYaw))>Math.PI/2)yaw+=Math.PI;const o=sc[b]===0?2:sc[b]===5?lerp(2,5.2,sst(4.5,9,bh[a])):sc[b]===4?1.6:0;
   putCar(lerp(nx[a],nx[q],bt)-Math.cos(yaw)*o,lerp(nz[a],nz[q],bt)+Math.sin(yaw)*o,yaw);
 }
 
@@ -87,7 +87,7 @@ function toRoad(x,z,keepYaw){ // en yakın yola koy
 const G=9.81;
 function step(c,dt){
   const C=c.C,s=Math.sin(c.yaw),k=Math.cos(c.yaw);let vf=c.vx*s+c.vz*k,vl=c.vx*k-c.vz*s;
-  const dk=brS.length&&deckQ(c.x,c.z)&&c.y>DK.h-1.8,on=roadQ(c.x,c.z),e=dk?-1:on?Q.e:99;c.e=e;c.surf=dk?0:e<.6?Q.c:4;
+  const dk=brS.length&&deckQ(c.x,c.z)&&c.y>DK.h-1.8,on=roadQ(c.x,c.z),e=dk?-1:on?Q.e:99;c.e=e;c.surf=dk?0:e<.6?[0,1,2,3,0,0,1][Q.c]:e<KAL&&Q.c>3?2:4;c.cad=on&&e<6?sn[Q.seg]:0;c.ysn=on?Q.c:0;
   const mu=.98*C.grip*(c.surf===4?lerp(.5,.8,C.off):[1,.95,.88,lerp(.66,.86,C.off)][c.surf]);
   const hb=C.wb/2,ht=C.tr/2,H=(f,l)=>physH(c.x+s*f*hb+k*l*ht,c.z+k*f*hb-s*l*ht,c.y),fl=H(1,1),fr=H(1,-1),rl=H(-1,1),rr=H(-1,-1);
   const gy=(fl+fr+rl+rr)/4,sl=(fl+fr-rl-rr)/2/C.wb,sr=(fl+rl-fr-rr)/2/C.tr;
@@ -150,7 +150,7 @@ function trackRoute(c,force){ // ana yol üzerindeki konum
   let b=rp.i,bd=1e12;for(let i=Math.max(0,rp.i-12);i<Math.min(RT.length,rp.i+13);i++){const d=(nx[RT[i]]-c.x)**2+(nz[RT[i]]-c.z)**2;if(d<bd){bd=d;b=i}}rp.i=b;rp.s=rs[b];rp.d=Math.sqrt(bd);
 }
 function autopilot(c){
-  trackRoute(c);const o=routeAt(rp.s,ro),dir=Math.cos(o.yaw-c.yaw)>=0?1:-1,look=5+Math.abs(c.vf)*.5,t=routeAt(rp.s+dir*look,ro),yaw=t.yaw+(dir>0?0:Math.PI),tx=t.x-Math.cos(yaw)*1.9,tz=t.z+Math.sin(yaw)*1.9;
+  trackRoute(c);const o=routeAt(rp.s,ro),dir=Math.cos(o.yaw-c.yaw)>=0?1:-1,look=5+Math.abs(c.vf)*.5,t=routeAt(rp.s+dir*look,ro),yaw=t.yaw+(dir>0?0:Math.PI),tx=t.x-Math.cos(yaw)*t.l,tz=t.z+Math.sin(yaw)*t.l;
   inp.st=clamp(wrap(Math.atan2(tx-c.x,tz-c.z)-c.yaw)*2.4,-1,1);let v=c.C.grip*routeAt(rp.s,ro).v;for(let d=6;d<110;d+=8)v=Math.min(v,Math.sqrt(routeAt(rp.s+dir*d,ro).v**2+2*2*d)*c.C.grip);
   for(const q of traffic){const a=(q.s-rp.s)*dir;if(q.dir===dir&&a>0&&a<30)v=Math.min(v,Math.max(0,q.v*(a-7)/12))}
   const e=v-c.vf;inp.th=clamp(e*.5,0,1);inp.br=e<-.4&&c.vf>1?clamp(-e*.45,0,1):0;inp.hb=0;
@@ -168,7 +168,7 @@ function updTraffic(dt){
     if(ah>0&&ah<11+q.v*1.3&&Math.abs(lat)<2.1){v=Math.min(v,Math.max(0,(ah-6.5)*.8));if(v<2&&!q.hk){q.hk=1;horn(.25,Math.hypot(dx,dz))}}else if(ah<-10)q.hk=0;
     for(const p of traffic)if(p!==q&&p.dir===q.dir){const a=(p.s-q.s)*q.dir;if(a>0&&a<24)v=Math.min(v,Math.max(0,(a-8)*.8))}
     if(q.stun>0){q.stun-=dt;v=0}q.v+=clamp(v-q.v,-7*dt,2.2*dt);q.s+=q.dir*q.v*dt;
-    const o=routeAt(q.s,ro);q.yaw=o.yaw+(q.dir>0?0:Math.PI);q.x=o.x-Math.cos(q.yaw)*1.95;q.z=o.z+Math.sin(q.yaw)*1.95;const hb=q.C.wb/2,a=physH(q.x+Math.sin(q.yaw)*hb,q.z+Math.cos(q.yaw)*hb,1e9),b=physH(q.x-Math.sin(q.yaw)*hb,q.z-Math.cos(q.yaw)*hb,1e9);
+    const o=routeAt(q.s,ro);q.yaw=o.yaw+(q.dir>0?0:Math.PI);q.x=o.x-Math.cos(q.yaw)*o.l;q.z=o.z+Math.sin(q.yaw)*o.l;const hb=q.C.wb/2,a=physH(q.x+Math.sin(q.yaw)*hb,q.z+Math.cos(q.yaw)*hb,1e9),b=physH(q.x-Math.sin(q.yaw)*hb,q.z-Math.cos(q.yaw)*hb,1e9);
     q.m.g.position.set(q.x,(a+b)/2,q.z);q.m.g.rotation.set(-Math.atan((a-b)/q.C.wb),q.yaw,0,"YXZ");q.spin+=q.v/q.C.r*dt;for(const w of q.m.wh)w.m.rotation.x=q.spin;q.m.tail.color.set(v<q.v-.5?0xff2a1a:W.night>.2?0xb01810:0x8a1010);
   }
 }
@@ -199,7 +199,7 @@ const fmt=t=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,"0").replace(".
 let RACES=[],race=null;
 function initRaces(){
   const v=Object.fromEntries(W.villages),mk=(id,n,a,b)=>{let T=0;for(let i=rIdx(a);i<rIdx(b);i++)T+=(rs[i+1]-rs[i])/rv[i];const g=Math.max(1,Math.round((b-a)/650));return{id,n,a,b,km:(b-a)/1000,gates:Array.from({length:g},(_,i)=>a+(b-a)*(i+1)/g),med:[T*.86,T*1.02,T*1.3].map(Math.round)}};
-  RACES=[mk("gg","Güleş → Geçitli",v["Güleş"],v["Geçitli"]),mk("gh","Geçitli → Hive Yaylası",v["Geçitli"],v["Hive Yaylası"]),mk("tum","Bütün yol",150,RLEN-120)];
+  RACES=[mk("ag","Ardanuç → Geçitli",v["Ardanuç"],v["Geçitli"]),mk("gg","Güleş → Geçitli",v["Güleş"],v["Geçitli"]),mk("gh","Geçitli → Hive Yaylası",v["Geçitli"],v["Hive Yaylası"]),mk("tum2","Bütün yol",150,RLEN-120)];
 }
 const medal=(r,t)=>t<=r.med[0]?"Altın":t<=r.med[1]?"Gümüş":t<=r.med[2]?"Bronz":"Tamamlandı";
 function gate(s,txt){const o=routeAt(s),g=new T3.Group(),b=new Bag;for(const x of[-5.6,5.6])b.box(.22,6.4,.22,x,2.6,0,0xd8dcde);b.box(11.4,1.3,.14,0,5.4,0,0x0a4da0);g.add(new T3.Mesh(b.geo(),bldMat));const t=ctex(cv(1024,112,(c)=>{c.fillStyle="#0a4da0";c.fillRect(0,0,1024,112);c.strokeStyle="#fff";c.lineWidth=7;c.strokeRect(9,9,1006,94);c.fillStyle="#fff";c.font="800 66px Overpass,Arial";c.textAlign="center";c.textBaseline="middle";c.fillText(txt,512,60)}));
@@ -223,8 +223,8 @@ const show=(id,v)=>{$(id).hidden=!v};
 function setMode(m){mode=m;if(m==="end"||m==="menu")$("#big").classList.remove("on");show("#menu",m==="menu");show("#hud",m!=="menu"&&m!=="load");show("#pause",m==="pause");show("#end",m==="end");show("#mapv",m==="map");document.body.classList.toggle("drv",m==="play"||m==="count")}
 function showEnd(r,t,md,rec,best){setMode("end");$("#em").textContent=md;$("#et").textContent=fmt(t);$("#en").textContent=r.n;$("#eb").textContent=rec?(best?`Yeni rekor! Önceki: ${fmt(best)}`:"İlk derecen kaydedildi."):`Rekorun: ${fmt(best)}`;$("#eg").textContent=`Altın ${fmt(r.med[0])}, gümüş ${fmt(r.med[1])}, bronz ${fmt(r.med[2])}`;sel.race=RACES.indexOf(r)}
 function refreshRig(){if(rig)scene.remove(rig.g);rig=buildCar(sel.car,COLORS[sel.col][1]);rig.g.add(spot,spot.target);spot.position.set(0,2.4,rig.C.l/2-.4);spot.target.position.set(0,-.4,24);scene.add(rig.g);car.C=CARS[sel.car]}
-const STARTS=["Bulanık","Güleş","Geçitli","Hive Yaylası"];
-function menuStart(){putOnRoute(Object.fromEntries(W.villages)[sel.start]-(sel.start==="Güleş"?330:120),1);trackRoute(car,true)}
+const STARTS=["Ardanuç","Bulanık","Güleş","Geçitli","Hive Yaylası"];
+function menuStart(){putOnRoute(Object.fromEntries(W.villages)[sel.start]-({"Güleş":330,"Ardanuç":-40}[sel.start]??120),1);trackRoute(car,true)}
 function drawMenu(){
   const chip=(k,i,l,on,x="")=>`<button data-${k}="${i}" aria-pressed="${on}" ${x}>${l}</button>`;
   $("#mc").innerHTML=CARS.map((c,i)=>chip("car",i,`<b>${c.n}</b><span>${c.d}</span>`,i===sel.car)).join("");
@@ -232,7 +232,7 @@ function drawMenu(){
   $("#ms").innerHTML=STARTS.map(s=>chip("start",s,s,s===sel.start&&sel.race<0)).join("");
   $("#mr").innerHTML=RACES.map((r,i)=>{const b=store.get("best."+r.id,null);return chip("race",i,`<b>${r.n}</b><span>${r.km.toLocaleString("tr",{maximumFractionDigits:1})} km, ${b?`rekor ${fmt(b)} (${medal(r,b)})`:`altın ${fmt(r.med[0])}`}</span>`,i===sel.race)}).join("");
   $("#mt").innerHTML=TIMES.map((t,i)=>chip("time",i,t.n,i===W.time)).join("");$("#mq").innerHTML=["Düşük","Orta","Yüksek"].map((t,i)=>chip("q",i,t,i===W.quality)).join("");
-  $("#go").textContent=sel.race<0?`${sel.start} köyünden yola çık`.replace("Hive Yaylası köyünden","Hive Yaylası'ndan"):"Yarışa başla";
+  $("#go").textContent=sel.race<0?`${sel.start} köyünden yola çık`.replace("Hive Yaylası köyünden","Hive Yaylası'ndan").replace("Ardanuç köyünden","Ardanuç'tan"):"Yarışa başla";
 }
 function applyQ(){R3.setPixelRatio(Math.min(devicePixelRatio,(TEL?[1.2,1.5,2]:[.8,1.15,1.6])[W.quality]));sun.castShadow=W.quality>0;R3.shadowMap.enabled=W.quality>0;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});resize()}
 let wl=null;
@@ -276,23 +276,23 @@ function drawMini(){
   const c=mctx,w=mg.width,h=mg.height,z=.62*w/300,k=macro.width/WW;c.save();c.fillStyle="#243";c.fillRect(0,0,w,h);c.translate(w/2,h*.62);c.rotate(-Math.PI/2-Math.atan2(Math.cos(car.yaw),Math.sin(car.yaw)));c.scale(z,z);c.translate(-car.x,-car.z);
   const R=w/z,sx=clamp((car.x-R)*k,0,macro.width),sy=clamp((car.z-R)*k,0,macro.height),sw=Math.min(2*R*k,macro.width-sx),sh=Math.min(2*R*k,macro.height-sy);if(sw>0&&sh>0)c.drawImage(macro,sx,sy,sw,sh,sx/k,sy/k,sw/k,sh/k);
   c.fillStyle="rgba(10,30,50,.3)";c.fillRect(car.x-R,car.z-R,2*R,2*R);c.lineCap=c.lineJoin="round";
-  for(const[cl,col,wd]of[[3,"#e2bf8a",4],[2,"#e8e4da",5],[1,"#e8e4da",6],[0,"#fff",9]]){c.strokeStyle=col;c.lineWidth=wd;c.beginPath();for(const p of pieces)if(p.c===cl&&Math.hypot(p.x-car.x,p.z-car.z)<R+p.r){c.moveTo(nx[p.l[0]],nz[p.l[0]]);for(const n of p.l)c.lineTo(nx[n],nz[n])}c.stroke()}
+  for(const[cl,col,wd]of[[3,"#e2bf8a",4],[2,"#e8e4da",5],[6,"#e8e4da",5],[1,"#e8e4da",6],[4,"#f4f1e8",6.5],[0,"#fff",9],[5,"#fff",15]]){c.strokeStyle=col;c.lineWidth=wd;c.beginPath();for(const p of pieces)if(p.c===cl&&Math.hypot(p.x-car.x,p.z-car.z)<R+p.r){c.moveTo(nx[p.l[0]],nz[p.l[0]]);for(const n of p.l)c.lineTo(nx[n],nz[n])}c.stroke()}
   c.fillStyle="#ffd23e";for(const q of traffic){c.beginPath();c.arc(q.x,q.z,6,0,7);c.fill()}
   if(race){const o=routeAt(race.r.gates[race.i],ro);let dx=o.x-car.x,dz=o.z-car.z;const d=Math.hypot(dx,dz),m=w*.42/z;if(d>m){dx*=m/d;dz*=m/d}c.fillStyle="#e23b2e";c.strokeStyle="#fff";c.lineWidth=3;c.beginPath();c.arc(car.x+dx,car.z+dz,11,0,7);c.fill();c.stroke()}
   c.restore();c.save();c.translate(w/2,h*.62);c.fillStyle="#e23b2e";c.strokeStyle="#fff";c.lineWidth=w/110;const a=w/22;c.beginPath();c.moveTo(0,-a*1.2);c.lineTo(a*.8,a);c.lineTo(0,a*.5);c.lineTo(-a*.8,a);c.closePath();c.fill();c.stroke();c.restore();
 }
 function openMap(){
   setMode("map");const m=$("#mapc"),c=m.getContext("2d"),k=m.width/WW;c.drawImage(macro,0,0,m.width,m.height);c.lineCap=c.lineJoin="round";
-  for(const[cl,col,wd]of[[3,"#e2bf8a",2],[2,"#f2efe6",2],[1,"#f2efe6",3],[0,"#fff",5]]){c.strokeStyle=col;c.lineWidth=wd;c.beginPath();for(const[q,l]of MAPD.roads)if(q===cl){c.moveTo(nx[l[0]]*k,nz[l[0]]*k);for(const n of l)c.lineTo(nx[n]*k,nz[n]*k)}c.stroke()}
-  c.textAlign="center";c.textBaseline="middle";for(const[n,t,x,z]of MAPD.places){const f=t==="village"?30:22,nm=n==="yayla"?"Yayla":n;c.font=`800 ${f}px Overpass,Arial`;const w=c.measureText(nm).width+22,X=clamp(x*k,w/2+6,m.width-w/2-6),Y=clamp(z*k-34,22,m.height-20);c.fillStyle="#0a4da0";c.beginPath();c.roundRect(X-w/2,Y-f*.7,w,f*1.4,6);c.fill();c.fillStyle="#fff";c.fillText(nm,X,Y+2)}
+  for(const[cl,col,wd]of[[3,"#e2bf8a",1],[2,"#f2efe6",1.3],[6,"#f2efe6",1.3],[1,"#f2efe6",2],[4,"#f2efe6",2],[0,"#fff",4.5],[5,"#fff",5]]){c.strokeStyle=col;c.lineWidth=wd;c.beginPath();for(const[q,l]of MAPD.roads)if(q===cl){c.moveTo(nx[l[0]]*k,nz[l[0]]*k);for(const n of l)c.lineTo(nx[n]*k,nz[n]*k)}c.stroke()}
+  c.textAlign="center";c.textBaseline="middle";const dolu=[],on={"Ardanuç":0,"Geçitli":1,"Güleş":1,"Hive Yaylası":1,"Bulanık":1};for(const[n,t,x,z]of[...MAPD.places].sort((a,b)=>(on[a[0]]??(a[1]==="village"?2:3))-(on[b[0]]??(b[1]==="village"?2:3)))){const f=t==="town"?38:n in on?28:20,nm=n==="yayla"?"Yayla":n;c.font=`800 ${f}px Overpass,Arial`;const w=c.measureText(nm).width+18,X=clamp(x*k,w/2+6,m.width-w/2-6),Y=clamp(z*k-28,22,m.height-20);if(dolu.some(q=>Math.abs(q[0]-X)<(q[2]+w)/2+3&&Math.abs(q[1]-Y)<(q[3]+f)*.72+2))continue;dolu.push([X,Y,w,f]);c.fillStyle=t==="town"?"#e23b2e":"#0a4da0";c.beginPath();c.roundRect(X-w/2,Y-f*.7,w,f*1.4,6);c.fill();c.fillStyle="#fff";c.fillText(nm,X,Y+2)}
   c.fillStyle="#e23b2e";c.strokeStyle="#fff";c.lineWidth=5;c.beginPath();c.arc(car.x*k,car.z*k,13,0,7);c.fill();c.stroke();
 }
 let hudN=0;
 function updHud(dt){
   if(toastT>0&&(toastT-=dt)<=0)$("#toast").classList.remove("on");if(bigT>0&&(bigT-=dt)<=0)$("#big").classList.remove("on");
   if(mode==="menu"||hudN++%3)return;const v=Math.abs(car.vf)*3.6;$("#spd").textContent=Math.round(v);$("#arc").style.strokeDashoffset=240*(1-clamp(v/180,0,1));$("#gear").textContent=car.vf<-.5?"R":car.gear;
-  $("#alt").textContent=Math.round(car.y).toLocaleString("tr")+" m";$("#rd").textContent=["Ardahan–Ardanuç yolu","Köy yolu","Köy içi","Toprak yol","Arazi"][car.surf];drawMini();
-  let b=null;for(const p of MAPD.places){const d=Math.hypot(p[2]-car.x,p[3]-car.z);if(d<420&&(!b||d<b[0]))b=[d,p[0]]}const n=b&&b[1]!=="yayla"?b[1]:null;if(n!==vil){vil=n;if(n&&mode==="play"){$("#vs").textContent=n;$("#va").textContent="Rakım "+Math.round(car.y/5)*5;$("#vil").classList.add("on");setTimeout(()=>$("#vil").classList.remove("on"),3800)}}
+  $("#alt").textContent=Math.round(car.y).toLocaleString("tr")+" m";$("#rd").textContent=car.cad?MAPD.names[car.cad-1]:["Ardahan–Ardanuç yolu","Köy yolu","Köy içi","Toprak yol","Arazi"][car.surf];drawMini();
+  let b=null;for(const p of MAPD.places){const d=Math.hypot(p[2]-car.x,p[3]-car.z);if(d<(p[1]==="town"?800:420)&&(!b||d<b[0]))b=[d,p[0]]}const n=b&&b[1]!=="yayla"?b[1]:null;if(n!==vil){vil=n;if(n&&mode==="play"){$("#vs").textContent=n;$("#va").textContent="Rakım "+Math.round(car.y/5)*5;$("#vil").classList.add("on");setTimeout(()=>$("#vil").classList.remove("on"),3800)}}
 }
 
 /* ---------- kamera ve döngü ---------- */
@@ -325,7 +325,7 @@ function frame(now){
 function tick1(dt){
   tNow+=dt;
   if(mode==="play"||mode==="count"){readInput();acc+=dt;while(acc>=1/120){step(car,1/120);acc-=1/120}trackRoute(car);updTraffic(dt);updRace(dt)}else if(mode==="menu"){updTraffic(dt)}
-  updRig(dt);updCam(dt);updTerrain(cam.position,mode==="menu"?12:5);updVeg(cam.position,mode==="menu"?12:4);updSky(car,cam.position,tNow);updPuffs(dt);updAudio();updHud(dt);R3.render(scene,cam);
+  updRig(dt);updCam(dt);updTerrain(cam.position,mode==="menu"?12:5);updSehir(cam.position,mode==="menu"?12:5);updVeg(cam.position,mode==="menu"?12:4);updSky(car,cam.position,tNow);updPuffs(dt);updAudio();updHud(dt);R3.render(scene,cam);
 }
 async function main(){
   const bar=async(p,t)=>{$("#lb").style.width=p+"%";$("#lt").textContent=t;await tick();await tick()};
@@ -334,9 +334,9 @@ async function main(){
   scene=new T3.Scene;cam=new T3.PerspectiveCamera(58,1,.4,24000);mg=$("#mini");mctx=mg.getContext("2d");
   try{await Promise.race([document.fonts.load("800 40px Overpass"),new Promise(r=>setTimeout(r,2500))])}catch{}
   await initHeights();await bar(35,"Uydu dokusu hazırlanıyor");await initTextures(R3.capabilities.maxTextureSize,p=>{$("#lb").style.width=35+p*16+"%"});show("#esri",!!W.esri);await bar(52,"Dağlar kuruluyor");initSky(scene);initTerrain(scene);initFar(scene);
-  await bar(62,"Yollar döşeniyor");initRoads(scene);await bar(76,"Köyler kuruluyor");initVillages(scene);initVeg(scene);initPuffs();initRaces();
+  await bar(62,"Yollar döşeniyor");initRoads(scene);await bar(76,"Köyler kuruluyor");initVillages(scene);initVeg(scene);initSehir(scene);initPuffs();initRaces();
   spot=new T3.SpotLight(0xfff0d0,0,150,.52,.55,1.6);setTime(store.get("time",1));refreshRig();menuStart();applyQ();
-  await bar(86,"Ağaçlar dikiliyor");updCam(.1);for(let i=0;i<400;i++){const a=updTerrain(cam.position,30)+(W.esri&&i<160?hrBusy+hrWant.size:0),b=updVeg(cam.position,30);if(a+b<=0&&i>8)break;if(i%4===0)await bar(86+Math.min(13,i/6),"Ağaçlar dikiliyor")}
+  await bar(86,"Ağaçlar dikiliyor");updCam(.1);for(let i=0;i<400;i++){const a=updTerrain(cam.position,30)+(W.esri&&i<160?hrBusy+hrWant.size:0),b=updVeg(cam.position,30);if(a+b+updSehir(cam.position,30)<=0&&i>8)break;if(i%4===0)await bar(86+Math.min(13,i/6),"Ağaçlar dikiliyor")}
   bindUI();drawMenu();show("#load",false);setMode("menu");last=performance.now();requestAnimationFrame(frame);
 }
 main().catch(e=>{console.error(e);$("#lt").textContent="Oyun açılamadı: "+e.message});
