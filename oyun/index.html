@@ -2,6 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<script>if(self===top&&matchMedia("(pointer:coarse)").matches)location.replace("telefon.html")</script>
+<base target="_top">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="description" content="Ardanuç, Güleş, Geçitli ve Hive Yaylası arasındaki gerçek dağ yolunda araba sürme oyunu. Telefonda ve bilgisayarda oynanır.">
 <meta name="theme-color" content="#0a4da0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,7 +19,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1a2a;color:var(--w)
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px}
 button:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
-#hud{--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}canvas#c,#tch{touch-action:none}html,body{overscroll-behavior:none;-webkit-touch-callout:none}a.geri{color:#fff;display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:15px}
+#hud{--l:var(--sl,0px);--r:var(--sr,0px);--t:var(--st,0px);--b:var(--sb,0px)}canvas#c,#tch{touch-action:none}html,body{overscroll-behavior:none;-webkit-touch-callout:none}a.geri{color:#fff;display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:15px}
 .sign{background:var(--blue);border-radius:14px;box-shadow:inset 0 0 0 3px var(--blue),inset 0 0 0 6px #fff,0 8px 30px #0006}
 h1{font-weight:800;font-size:clamp(34px,4.6vw,50px);line-height:1;margin:0}
 h2{font-weight:700;font-size:15px;margin:18px 0 7px;color:#cfe0f6}
@@ -59,11 +61,11 @@ kbd{font:inherit;font-weight:800;background:#fff;color:var(--blue);border-radius
 #mini{bottom:auto;top:16px;width:130px;height:130px}#inf{left:158px;bottom:auto;top:56px;max-width:125px;line-height:1.2}#inf b{font-size:18px}#gau{width:140px;bottom:130px}#num{inset:33px 0 auto}#spd{font-size:40px}#num small{font-size:13px}#gear{font-size:14px;margin:0}#race{top:158px;padding:12px 18px 9px}#rt{font-size:24px}#toast{top:auto;bottom:140px}#btns{right:8px;top:auto;bottom:auto;flex-direction:column}#vil{top:260px}}
 @media(pointer:coarse){#btns{top:10px}#btns button{font-size:13px;padding:4px 10px}}
 @media(pointer:coarse) and (max-width:430px){#tch button{width:76px;height:76px}#tl{left:10px}#tr{left:94px}#tb{right:94px}#tg{right:10px}}
-@media(max-height:480px){#btns{flex-direction:row}#menu{max-height:none;inset:8px auto 8px 8px;width:min(420px,60%)}#gau{right:210px;bottom:8px}#vil{top:70px}}
-@media(max-width:759px) and (min-height:481px){#menu{inset:auto 8px calc(36px + env(safe-area-inset-bottom,0px));width:auto;max-height:64%}#menu .in{padding:20px 18px 6px}#menu .ft{padding:8px 18px 18px}#btns button{padding:6px 9px}}
+@media(max-height:480px){#btns{flex-direction:row}#menu{max-height:none;inset:8px auto 8px calc(8px + var(--sl,0px));width:min(420px,60%)}#gau{right:210px;bottom:8px}#vil{top:70px}}
+@media(max-width:759px) and (min-height:481px){#menu{inset:auto 8px calc(36px + var(--sb,0px));width:auto;max-height:64%}#menu .in{padding:20px 18px 6px}#menu .ft{padding:8px 18px 18px}#btns button{padding:6px 9px}}
 @media(max-width:620px) and (pointer:fine){#mini{width:140px;height:140px}#gau{width:150px}#num{inset:36px 0 auto}#spd{font-size:44px}#inf{left:170px}#inf b{font-size:18px}}
-@media(pointer:coarse){#esri{bottom:calc(2px + env(safe-area-inset-bottom,0px))}}
-@media(pointer:coarse) and (max-height:480px){#gau{bottom:24px}}
+@media(pointer:coarse){#esri{bottom:calc(2px + var(--sb,0px))}}
+@media(pointer:coarse) and (max-height:480px){#inf{top:14px}#race{left:156px;top:76px}#gau{bottom:24px;width:112px;right:206px}#num{inset:25px 0 auto}#spd{font-size:32px}#num small{font-size:12px;line-height:1.2}#gear{font-size:12px}}
 </style>
 </head>
 <body>
@@ -106,6 +108,6 @@ kbd{font:inherit;font-weight:800;background:#fff;color:var(--blue);border-radius
 <script src="world.js?v=405be49b"></script>
 <script src="araba.js?v=260fccca"></script>
 <script src="sehir.js?v=6f07c845"></script>
-<script src="game.js?v=01964d12"></script>
+<script src="game.js?v=a41c0b58"></script>
 </body>
 </html>
