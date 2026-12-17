@@ -239,7 +239,7 @@ function donat(){
         if(rf&&s-lm>9){lm=s;agacEkle(x,z,.34+R()*.14)}
         if(s-lp>6.2){lp=s;for(const sd of c===5?[1,-1]:[1]){
           if(R()>(agacli?.5:.22))continue;const o=c===5?h-1.05:h-.25,p=[x+lx*o*sd,z+lz*o*sd];if(!bosSerit(p[0],p[1],2.75)||!roadQ(p[0],p[1])||Math.abs(Q.e-(o-h))>.3||yakin(p,4.5)||A0.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<5.8))continue;
-          A0.push(p);const y2=yaw+(sd>0?Math.PI:0),ti=R()<.62?0:R()<.6?1:2;hucre(p[0],p[1]).arac.push([p[0],p[1],y2,ti,pick1([0xe9e8e2,0xe9e8e2,0xd2d4d4,0x8e9497,0x2b2e33,0xa02420,0x24406e,0x6b1f1f],R)]);addCol({x:p[0],z:p[1],R:2.8,w:CARS[ti].w/2,d:CARS[ti].l/2,c:Math.cos(y2),s:Math.sin(y2)})}}
+          A0.push(p);const y2=yaw+(sd>0?Math.PI:0),ti=R()<.6?0:R()<.55?1:R()<.75?2:4;hucre(p[0],p[1]).arac.push([p[0],p[1],y2,ti,pick1([0xe9e8e2,0xe9e8e2,0xd2d4d4,0x8e9497,0x2b2e33,0xa02420,0x24406e,0x6b1f1f],R)]);addCol({x:p[0],z:p[1],R:2.8,w:CARS[ti].w/2,d:CARS[ti].l/2,c:Math.cos(y2),s:Math.sin(y2)})}}
       }
     }
   }
@@ -281,18 +281,13 @@ const ESYA={
     const fx=p[0]*S,fz=p[1]*S-14;Y.yer(fx,baseH(fx,fz),fz,0);Y.silindir(.08,.05,11,0,0,0,0xe8e8e8,6);Y.q("duzrenk",[0,8.6,0],[4,8.6,0],[4,11,0],[0,11,0],U,0xe30a17);Y.q("duzrenk",[4,8.6,0],[0,8.6,0],[0,11,0],[4,11,0],U,0xe30a17);
   }
 };
-let aracGeo=null,aracMat; // gövde (tam beyaz köşeler) boyanır; cam, lastik, far ve plaka kendi renginde kalır // park etmiş araçlar: oyundaki araçların tek parça hâli
-function aracSablon(){
-  aracMat=new T3.MeshLambertMaterial({vertexColors:true});aracMat.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace("#include <color_vertex>","vColor=color;\n#ifdef USE_INSTANCING_COLOR\nif(min(color.r,min(color.g,color.b))>.97)vColor=instanceColor;\n#endif")};
-  aracGeo=[0,1,2].map(t=>{
-    const c=buildCar(t,0xffffff),P=[],N2=[],C=[],v=new T3.Vector3,nm=new T3.Matrix3,g=new T3.BufferGeometry,F=a=>new T3.Float32BufferAttribute(a,3);c.g.updateMatrixWorld(true);
-    c.g.traverse(o=>{if(!o.isMesh)return;const a=(o.geometry.index?o.geometry.toNonIndexed():o.geometry).attributes,k=o.material.map?new T3.Color(.9,.9,.9):o.material.color.clone().multiplyScalar(o.material.vertexColors?1:.94),q=o.material.vertexColors?a.color:null;nm.getNormalMatrix(o.matrixWorld);for(let i=0;i<a.position.count;i++){v.fromBufferAttribute(a.position,i).applyMatrix4(o.matrixWorld);P.push(v.x,v.y,v.z);v.fromBufferAttribute(a.normal,i).applyMatrix3(nm).normalize();N2.push(v.x,v.y,v.z);C.push(k.r*(q?q.getX(i):1),k.g*(q?q.getY(i):1),k.b*(q?q.getZ(i):1))}});
-    g.setAttribute("position",F(P));g.setAttribute("normal",F(N2));g.setAttribute("color",F(C));return g;
-  });
-}
+let aracGeo=null,aracMat; // park etmiş araçlar: yakın hücrede ayrıntılı, uzakta sade
+function aracSablon(){aracMat=aracMalzeme(0);aracGeo=[0,1,2,3,4].map(t=>t===3?null:[aracTek(t,1),aracTek(t,0)])}
 function hucreKur(c){
   const Y=new Yapi(c.x,c.z);for(const b of c.y)yapiKur(Y,b);for(const f of c.f)ESYA[f[0]](Y,f);c.m=Y.bitir(scene0);
-  for(const t of[0,1,2]){const L=c.arac.filter(a=>a[3]===t);if(L.length)c.m.push(inst(aracGeo[t],aracMat,L.map(a=>{const s=Math.sin(a[2])*1.2,k=Math.cos(a[2])*1.2,f=groundH(a[0]+s,a[1]+k),r=groundH(a[0]-s,a[1]-k);return{x:a[0],z:a[1],y:(f+r)/2,a:a[2],tx:-Math.atan((f-r)/2.4),s:1,c:new T3.Color(a[4])}}),c.x,c.z,groundH(c.x,c.z),true))}
+  for(const t of[0,1,2,4]){const L=c.arac.filter(a=>a[3]===t);if(!L.length)continue;const D=L.map(a=>{const s=Math.sin(a[2])*1.2,k=Math.cos(a[2])*1.2,f=groundH(a[0]+s,a[1]+k),r=groundH(a[0]-s,a[1]-k);return{x:a[0],z:a[1],y:(f+r)/2+.035,a:a[2],tx:-Math.atan((f-r)/2.4),s:1,c:new T3.Color(a[4])}}),cy=groundH(c.x,c.z);
+    for(const n of[0,1]){const m=inst(aracGeo[t][n],aracMat,D,c.x,c.z,cy,!n);m.userData.lod=n;m.visible=!!n;c.m.push(m)}
+    const C=CARS[t],g=golgeGeo.clone();g.scale(C.w*1.5,1,C.l*1.22);g.translate(0,.05,0);const m=inst(g,golgeMat,D,c.x,c.z,cy,false);m.receiveShadow=false;m.renderOrder=1;m.userData.lod=0;m.visible=false;c.m.push(m)}
 }
 function initSehir(){initSehirDoku();
   {const R=rng(8);SM.tasduz=new T3.MeshLambertMaterial({vertexColors:true,map:ctex(cv(512,512,(d,w,h)=>{d.fillStyle="#857b6a";d.fillRect(0,0,w,h);for(let r=0;r<16;r++){let u=0;while(u<w){const b=Math.min(w-u,34+R()*50),q=182+R()*60|0;d.fillStyle=`rgb(${q},${q-8},${q-22})`;d.fillRect(u+1,r*32+1,b-2,30);u+=b}}}),true)})}
@@ -301,5 +296,6 @@ function updSehir(cam,ms){
   const r=W.hafif?500:W.tel?[700,1000,1400][W.quality]:[900,1700,2600][W.quality],t0=performance.now(),want=[];
   if(sNight!==W.night){sNight=W.night;const e=W.night>.2?lerp(.45,.95,W.night):0;for(const k in SM)if(SM[k].emissiveMap||k==="cam")SM[k].emissiveIntensity=k==="tabela"?e*.5:e;isikMat.color.set(W.night>.2?0xffe2b0:0xd8d8d0);for(const c of sCells.values())if(c.m)for(const m of c.m)if(m.userData.gece)m.visible=W.night>.5}
   for(const c of sCells.values()){const d=Math.hypot(c.x-cam.x,c.z-cam.z);if(d<r&&!c.m)want.push([d,c]);else if(c.m&&d>r+(W.tel?200:500)){for(const m of c.m){scene0.remove(m);m.isInstancedMesh?m.dispose():m.geometry.dispose()}c.m=null}}
+  for(const c of sCells.values())if(c.m&&c.arac.length){const y=Math.max(Math.abs(c.x-cam.x),Math.abs(c.z-cam.z))<SC/2+(W.tel?40:110);if(c.yk!==y||c.son!==c.m){c.yk=y;c.son=c.m;for(const m of c.m)if(m.userData.lod!==undefined)m.visible=m.userData.lod===(y?0:1)}}
   want.sort((a,b)=>a[0]-b[0]);let n=0;for(const[,c]of want){hucreKur(c);n++;if(performance.now()-t0>ms)break}return want.length-n;
 }

@@ -664,7 +664,7 @@ function initSky(scene){
 function setTime(i){
   const t=TIMES[i],e=t.el*Math.PI/180,a=t.az*Math.PI/180;W.time=i;W.night=t.ng;
   sunDir.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));sun.color.set(t.sun);sun.intensity=t.si;hemi.color.set(t.hs);hemi.groundColor.set(t.hg);hemi.intensity=t.hi;
-  skyU.top.value.set(t.top);skyU.hor.value.set(t.hor);skyU.sc.value.set(t.sun);skyU.ng.value=t.ng;scene0.fog.color.set(t.hor).lerp(new T3.Color(t.top),.22);scene0.fog.density=.000085*t.fog;winMat.color.set(t.ng>.2?0xffc873:0x26323a);
+  skyU.top.value.set(t.top);skyU.hor.value.set(t.hor);skyU.sc.value.set(t.sun);skyU.ng.value=t.ng;scene0.fog.color.set(t.hor).lerp(new T3.Color(t.top),.22);scene0.fog.density=.000085*t.fog;winMat.color.set(t.ng>.2?0xffc873:0x26323a);if(typeof cevreKur==="function")cevreKur();
 }
 function updSky(p,cam,t){
   const q=v=>Math.round(v/.664)*.664;sun.target.position.set(q(p.x),q(p.y),q(p.z));sun.position.copy(sun.target.position).addScaledVector(sunDir,320);sky.position.copy(cam);skyU.tm.value=t;
