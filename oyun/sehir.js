@@ -17,8 +17,8 @@ function pencere(d,e,x,y,w,h,R,o={}){
   if(o.deniz!==0){d.fillStyle="#d9d6cf";d.fillRect(x-9,y+h+2,w+18,8);d.fillStyle="rgba(0,0,0,.22)";d.fillRect(x-9,y+h+10,w+18,5)}
 }
 function cephe(ad,f,o={}){ // 4 x 4 bölmeli cephe dokusu; her bölme bir kat ve bir pencere aralığı
-  const R=rng(ad.length*131+ad.charCodeAt(0)*7),sz=1024,e=cv(sz,sz,g=>{g.fillStyle="#000";g.fillRect(0,0,sz,sz)}),eg=e.getContext("2d");
-  const m=cv(sz,sz,d=>{
+  const R=rng(ad.length*131+ad.charCodeAt(0)*7),sz=1024,kc=W.tel?.5:1,e=cv(sz*kc,sz*kc,g=>{g.scale(kc,kc);g.fillStyle="#000";g.fillRect(0,0,sz,sz)}),eg=e.getContext("2d");
+  const m=cv(sz*kc,sz*kc,d=>{d.scale(kc,kc);
     d.fillStyle=o.z||"#f5f3ef";d.fillRect(0,0,sz,sz);
     for(let i=0;i<9000;i++){d.fillStyle=R()>.5?`rgba(255,255,255,${R()*.1})`:`rgba(60,50,40,${R()*.07})`;d.fillRect(R()*sz,R()*sz,1+R()*5,1+R()*4)}
     if(!o.temiz)for(let i=0;i<60;i++){const x=R()*sz,y=R()*sz,h=40+R()*160,g=d.createLinearGradient(0,y,0,y+h);g.addColorStop(0,`rgba(70,62,52,${R()*.16})`);g.addColorStop(1,"rgba(70,62,52,0)");d.fillStyle=g;d.fillRect(x,y,4+R()*18,h)}
@@ -53,7 +53,7 @@ function initSehirDoku(){
     for(let r=0;r<14;r++){const q=90+R()*44|0;d.fillStyle=`rgb(${q+22},${q-6},${q-34})`;d.fillRect(x,y+r*18.3,256,17);d.fillStyle="rgba(0,0,0,.35)";d.fillRect(x,y+r*18.3+16,256,2.3)}
     for(let k=0;k<40;k++){d.fillStyle=`rgba(40,24,12,${R()*.3})`;d.fillRect(x+R()*200,y+R()*250,20+R()*36,1.5)}pencere(d,e,x+84,y+74,86,104,R,{kasa:"#e8e4da"});
   },{z:"#6b4a30"});
-  const ct=(w,h,f)=>ctex(cv(w,h,f),true),R=rng(71),mt=(map,o={})=>new T3.MeshLambertMaterial({map,vertexColors:true,...o});
+  const kc=W.tel?.5:1,ct=(w,h,f)=>ctex(cv(w*kc,h*kc,d=>{d.scale(kc,kc);f(d,w,h)}),true),R=rng(71),mt=(map,o={})=>new T3.MeshLambertMaterial({map,vertexColors:true,...o});
   SM.kiremit=mt(ct(512,512,(d,w,h)=>{
     d.fillStyle="#b9a9a0";d.fillRect(0,0,w,h);
     for(let j=0;j<16;j++)for(let i=0;i<20;i++){const q=200+R()*55|0,X=i*25.6,Y=j*32,g=d.createLinearGradient(X,0,X+25,0);g.addColorStop(0,`rgb(${q*.62|0},${q*.6|0},${q*.6|0})`);g.addColorStop(.45,`rgb(${q},${q},${q})`);g.addColorStop(1,`rgb(${q*.55|0},${q*.53|0},${q*.53|0})`);d.fillStyle=g;d.fillRect(X,Y,25,30);d.fillStyle="rgba(0,0,0,.4)";d.fillRect(X,Y+28,26,4)}
@@ -68,7 +68,7 @@ function initSehirDoku(){
   SM.duzrenk=new T3.MeshLambertMaterial({vertexColors:true});
   SM.cam=new T3.MeshLambertMaterial({color:0x2b3a46,emissive:0xffd08a,emissiveIntensity:0});
   const Y=["MARKET","FIRIN","ECZANE","LOKANTA","KASAP","MANAV","BERBER","ÇAY EVİ","KIRTASİYE","GİYİM","PASTANE","NALBURİYE","ELEKTRİK","MOBİLYA","TERZİ","AYAKKABI","ZÜCCACİYE","YÖRESEL ÜRÜNLER","BAL VE PEYNİR","KUYUMCU","TELEFON","ÇİÇEKÇİ","OTO YEDEK PARÇA","KAHVEHANE"],CL=[["#c6281f","#fff"],["#0a4da0","#fff"],["#f2c230","#1d1d1d"],["#1c7a45","#fff"],["#fff","#b3201a"],["#262a2e","#f2c230"],["#7a2f5a","#fff"],["#fff","#134a8a"]];
-  const sg=ctex(cv(1024,1536,d=>{Y.forEach((t,i)=>{const[a,b]=t==="ECZANE"?["#fff","#d01818"]:CL[(i*5+3)%8];d.fillStyle=a;d.fillRect(0,i*64,1024,64);d.fillStyle=b;d.fillRect(0,i*64+58,1024,4);d.font="800 44px Overpass,Arial";d.textBaseline="middle";d.textAlign="center";for(const x of[256,768])d.fillText(t,x,i*64+32,470)})}));
+  const sg=ctex(cv(1024*kc,1536*kc,d=>{d.scale(kc,kc);Y.forEach((t,i)=>{const[a,b]=t==="ECZANE"?["#fff","#d01818"]:CL[(i*5+3)%8];d.fillStyle=a;d.fillRect(0,i*64,1024,64);d.fillStyle=b;d.fillRect(0,i*64+58,1024,4);d.font="800 44px Overpass,Arial";d.textBaseline="middle";d.textAlign="center";for(const x of[256,768])d.fillText(t,x,i*64+32,470)})}));
   SM.tabela=new T3.MeshLambertMaterial({map:sg,emissiveMap:sg,emissive:0xffffff,emissiveIntensity:0,vertexColors:true});
   isikMat=new T3.MeshBasicMaterial({color:0xd8d8d0});
   havuzMat=new T3.MeshBasicMaterial({map:ctex(cv(128,128,g=>{const r=g.createRadialGradient(64,64,2,64,64,63);r.addColorStop(0,"rgba(255,196,120,.5)");r.addColorStop(.5,"rgba(255,180,100,.2)");r.addColorStop(1,"rgba(255,170,90,0)");g.fillStyle=r;g.fillRect(0,0,128,128)})),transparent:true,depthWrite:false,blending:T3.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-12});
@@ -103,7 +103,7 @@ class Yapi{ // bir hücrenin malzeme başına birleşik yüzeyleri
   }
   bitir(scene){
     const L=[],F=(a,n)=>new T3.Float32BufferAttribute(a,n);
-    for(const k in this.b){const B=this.b[k],g=new T3.BufferGeometry,is=k==="isik"||k==="havuz";g.setAttribute("position",F(B.p,3));g.setAttribute("normal",F(B.n,3));g.setAttribute("uv",F(B.u,2));g.setAttribute("color",F(B.c,3));g.computeBoundingSphere();
+    for(const k in this.b){const B=this.b[k],g=new T3.BufferGeometry,is=k==="isik"||k==="havuz";g.setAttribute("position",F(B.p,3));g.setAttribute("normal",F(B.n,3));g.setAttribute("uv",F(B.u,2));g.setAttribute("color",F(B.c,3));g.computeBoundingSphere();tekKopya(g);
       const m=new T3.Mesh(g,k==="isik"?isikMat:k==="havuz"?havuzMat:SM[k]);m.position.set(this.cx,0,this.cz);m.castShadow=m.receiveShadow=!is;m.matrixAutoUpdate=false;m.updateMatrix();if(k==="havuz"){m.visible=W.night>.5;m.userData.gece=1}if(scene)scene.add(m);L.push(m)}
     return L;
   }
@@ -298,8 +298,8 @@ function initSehir(){initSehirDoku();
   {const R=rng(8);SM.tasduz=new T3.MeshLambertMaterial({vertexColors:true,map:ctex(cv(512,512,(d,w,h)=>{d.fillStyle="#857b6a";d.fillRect(0,0,w,h);for(let r=0;r<16;r++){let u=0;while(u<w){const b=Math.min(w-u,34+R()*50),q=182+R()*60|0;d.fillStyle=`rgb(${q},${q-8},${q-22})`;d.fillRect(u+1,r*32+1,b-2,30);u+=b}}}),true)})}
   aracSablon();planSehir();donat()}
 function updSehir(cam,ms){
-  const r=[900,1700,2600][W.quality],t0=performance.now(),want=[];
+  const r=W.hafif?500:W.tel?[700,1000,1400][W.quality]:[900,1700,2600][W.quality],t0=performance.now(),want=[];
   if(sNight!==W.night){sNight=W.night;const e=W.night>.2?lerp(.45,.95,W.night):0;for(const k in SM)if(SM[k].emissiveMap||k==="cam")SM[k].emissiveIntensity=k==="tabela"?e*.5:e;isikMat.color.set(W.night>.2?0xffe2b0:0xd8d8d0);for(const c of sCells.values())if(c.m)for(const m of c.m)if(m.userData.gece)m.visible=W.night>.5}
-  for(const c of sCells.values()){const d=Math.hypot(c.x-cam.x,c.z-cam.z);if(d<r&&!c.m)want.push([d,c]);else if(c.m&&d>r+500){for(const m of c.m){scene0.remove(m);m.isInstancedMesh?m.dispose():m.geometry.dispose()}c.m=null}}
+  for(const c of sCells.values()){const d=Math.hypot(c.x-cam.x,c.z-cam.z);if(d<r&&!c.m)want.push([d,c]);else if(c.m&&d>r+(W.tel?200:500)){for(const m of c.m){scene0.remove(m);m.isInstancedMesh?m.dispose():m.geometry.dispose()}c.m=null}}
   want.sort((a,b)=>a[0]-b[0]);let n=0;for(const[,c]of want){hucreKur(c);n++;if(performance.now()-t0>ms)break}return want.length-n;
 }

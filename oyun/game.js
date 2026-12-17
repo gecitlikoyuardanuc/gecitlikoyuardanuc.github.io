@@ -71,6 +71,11 @@ let R3,scene,cam,car,rig,spot,mode="load",tNow=0,acc=0,auto=false,camMode=store.
 const sel={car:store.get("car",0),col:store.get("col",0),start:store.get("start","Geçitli"),race:-1};
 const TEL=matchMedia("(pointer:coarse)").matches;
 W.quality=store.get("q",TEL?0:2);
+// Telefon sayfayı ekrandayken kapattıysa (bellek bitti) iz kalır; sonraki açılış en tutumlu hâlde olur
+const iz=v=>{try{v?sessionStorage.setItem("ardanuc.acik","1"):sessionStorage.removeItem("ardanuc.acik")}catch{}};
+if(TEL){try{if(sessionStorage.getItem("ardanuc.acik")){if(W.quality>0){W.quality=0;store.set("q",0)}else store.set("hafif",true)}}catch{}iz(!document.hidden);addEventListener("pagehide",()=>iz(false));document.addEventListener("visibilitychange",()=>iz(!document.hidden))}
+W.hafif=TEL&&store.get("hafif",false);if(W.hafif)W.quality=0;
+let geri=null;try{geri=JSON.parse(sessionStorage.getItem("ardanuc.geri"));sessionStorage.removeItem("ardanuc.geri")}catch{}
 const inp={st:0,th:0,br:0,hb:0},keys={},touch={l:0,r:0,g:0,b:0};
 const newCar=()=>({x:0,y:0,z:0,yaw:0,vx:0,vz:0,vy:0,r:0,st:0,vf:0,vl:0,gy:0,air:0,pitch:0,roll:0,lp:0,lr:0,spin:0,surf:0,e:0,slip:0,gear:1,rpm:900,dist:0,hit:0,C:CARS[0]});
 car=newCar();
@@ -240,14 +245,22 @@ async function uyanik(){try{if(TEL&&!wl&&navigator.wakeLock){wl=await navigator.
 function tamEkran(){if(TEL&&!document.fullscreenElement)document.documentElement.requestFullscreen?.({navigationUI:"hide"}).catch(()=>{})}
 function go(){tamEkran();uyanik();initAudio();store.set("car",sel.car);store.set("col",sel.col);store.set("start",sel.start);if(sel.race>=0){startRace(sel.race);setMode("count")}else{endRace();menuStart();setMode("play");toast(matchMedia("(pointer:coarse)").matches?"İyi yolculuklar!":"W A S D veya ok tuşlarıyla sür. O: otomatik sürüş, M: harita")}trackRoute(car,true);$("#go").blur()}
 function bindUI(){
-  $("#menu").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;if(d.car){sel.car=+d.car;refreshRig()}if(d.col){sel.col=+d.col;refreshRig()}if(d.start){sel.start=d.start;sel.race=-1;menuStart()}if(d.race){sel.race=+d.race;putOnRoute(RACES[sel.race].a,1);trackRoute(car,true)}if(d.time){setTime(+d.time);store.set("time",+d.time)}if(d.q){W.quality=+d.q;store.set("q",W.quality);applyQ()}if(b.id==="go")return go();drawMenu()});
+  $("#menu").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;if(d.car){sel.car=+d.car;refreshRig()}if(d.col){sel.col=+d.col;refreshRig()}if(d.start){sel.start=d.start;sel.race=-1;menuStart()}if(d.race){sel.race=+d.race;putOnRoute(RACES[sel.race].a,1);trackRoute(car,true)}if(d.time){setTime(+d.time);store.set("time",+d.time)}if(d.q){W.quality=+d.q;store.set("q",W.quality);store.set("hafif",false);applyQ()}if(b.id==="go")return go();drawMenu()});
   $("#pr").onclick=()=>{uyanik();setMode(race&&race.cd>0?"count":"play")};$("#pm").onclick=$("#ex").onclick=()=>{endRace();auto=false;setMode("menu");if(sel.race<0)menuStart();else{putOnRoute(RACES[sel.race].a,1);trackRoute(car,true)}drawMenu()};$("#pa").onclick=$("#ea").onclick=()=>{if(sel.race>=0){startRace(sel.race);setMode("count")}else{menuStart();setMode("play")}};
   $("#bm").onclick=openMap;$("#bp").onclick=()=>setMode("pause");$("#bc").onclick=()=>key("KeyC");$("#br").onclick=()=>key("KeyR");$("#bo").onclick=()=>key("KeyO");$("#mx").onclick=()=>setMode("play");
   $("#mapc").addEventListener("click",e=>{const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*WW,z=(e.clientY-r.top)/r.height*WH;if(race){toast("Yarış sırasında ışınlanamazsın.");return}toRoad(x,z);trackRoute(car,true);setMode("play");toast("En yakın yola konuldun.")});
   for(const[id,k]of[["#tl","l"],["#tr","r"],["#tg","g"],["#tb","b"]]){const b=$(id),f=v=>e=>{e.preventDefault();touch[k]=v;b.classList.toggle("dn",!!v)};b.addEventListener("pointerdown",e=>{f(1)(e);try{b.releasePointerCapture(e.pointerId)}catch{}});b.addEventListener("pointerenter",e=>{if(e.pointerType==="touch")f(1)(e)});for(const q of["pointerup","pointercancel","pointerleave"])b.addEventListener(q,f(0));b.addEventListener("touchstart",e=>e.preventDefault(),{passive:false})}
   addEventListener("contextmenu",e=>{if(TEL)e.preventDefault()});for(const q of["gesturestart","dblclick"])document.addEventListener(q,e=>e.preventDefault());
   if(/\/oyun\//.test(location.pathname))show("#geri",true);
-  $("#c").addEventListener("webglcontextlost",e=>{e.preventDefault();show("#load",true);$("#lt").innerHTML='Telefonun belleği yetmedi. <button class="pri" onclick="location.reload()">Yeniden aç</button>'});
+  // Telefon grafik belleğini geri alırsa (başka uygulamaya geçince de olur) oyun aynı yerden kendiliğinden açılır
+  $("#c").addEventListener("webglcontextlost",e=>{
+    e.preventDefault();setMode("load");show("#load",true);$("#lt").textContent="Oyun kaldığı yerden yeniden açılıyor";
+    const n=geri&&Date.now()-geri.t<240000?geri.n+1:1,acik=!document.hidden;
+    if(acik&&TEL){if(W.quality>0)store.set("q",0);else store.set("hafif",true)}
+    try{sessionStorage.setItem("ardanuc.geri",JSON.stringify({x:car.x,z:car.z,yaw:car.yaw,s:race?0:1,t:Date.now(),n}))}catch{}
+    if(n>3){$("#lt").innerHTML='Telefonun belleği yetmedi. Açık diğer uygulamaları ve sekmeleri kapatıp yeniden dene. <button class="pri" onclick="location.reload()">Yeniden aç</button>';return}
+    const yenile=()=>setTimeout(()=>location.reload(),400);if(acik)yenile();else document.addEventListener("visibilitychange",()=>{if(!document.hidden)yenile()});
+  });
   addEventListener("keydown",e=>{if(mode==="load")return;if(/^(Arrow|Space)/.test(e.code)&&mode!=="menu")e.preventDefault();if(!e.repeat)key(e.code);keys[e.code]=1});addEventListener("keyup",e=>{keys[e.code]=0});
   addEventListener("blur",()=>{for(const k in keys)keys[k]=0});addEventListener("orientationchange",()=>setTimeout(resize,300));document.addEventListener("visibilitychange",()=>{if(document.hidden)for(const k in touch)touch[k]=0;else if(mode!=="load"&&AC?.state==="suspended")AC.resume();if(document.hidden&&mode==="play"&&!window.__noPause)setMode("pause")});addEventListener("resize",resize);
 }
@@ -337,6 +350,6 @@ async function main(){
   await bar(62,"Yollar döşeniyor");initRoads(scene);await bar(76,"Köyler kuruluyor");initVillages(scene);initVeg(scene);initSehir(scene);initPuffs();initRaces();
   spot=new T3.SpotLight(0xfff0d0,0,150,.52,.55,1.6);setTime(store.get("time",1));refreshRig();menuStart();applyQ();
   await bar(86,"Ağaçlar dikiliyor");updCam(.1);for(let i=0;i<400;i++){const a=updTerrain(cam.position,30)+(W.esri&&i<160?hrBusy+hrWant.size:0),b=updVeg(cam.position,30);if(a+b+updSehir(cam.position,30)<=0&&i>8)break;if(i%4===0)await bar(86+Math.min(13,i/6),"Ağaçlar dikiliyor")}
-  bindUI();drawMenu();show("#load",false);setMode("menu");last=performance.now();requestAnimationFrame(frame);
+  bindUI();drawMenu();show("#load",false);setMode("menu");if(geri&&geri.s&&Number.isFinite(geri.x+geri.z+geri.yaw)){putCar(geri.x,geri.z,geri.yaw);trackRoute(car,true);setMode("pause")}last=performance.now();requestAnimationFrame(frame);
 }
 main().catch(e=>{console.error(e);$("#lt").textContent="Oyun açılamadı: "+e.message});
