@@ -186,7 +186,7 @@ function drawMenu(){
   $("#mt").innerHTML=TIMES.map((t,i)=>chip("time",i,t.n,i===W.time)).join("");$("#mq").innerHTML=["Düşük","Orta","Yüksek"].map((t,i)=>chip("q",i,t,i===W.quality)).join("");
   $("#go").textContent=sel.race<0?`${sel.start} köyünden yola çık`.replace("Hive Yaylası köyünden","Hive Yaylası'ndan").replace("Ardanuç köyünden","Ardanuç'tan"):"Yarışa başla";
 }
-function applyQ(){R3.setPixelRatio(Math.min(devicePixelRatio,(TEL?[1.2,1.5,2]:[.8,1.15,1.6])[W.quality]));sun.castShadow=W.quality>0;R3.shadowMap.enabled=W.quality>0;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});resize()}
+function applyQ(){R3.setPixelRatio(Math.min(devicePixelRatio,(TEL?[1.1,1.4,1.8]:[.8,1.15,1.6])[W.quality]));sun.castShadow=W.quality>0;R3.shadowMap.enabled=W.quality>0;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});resize()}
 let wl=null;
 async function uyanik(){try{if(TEL&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>wl=null)}}catch{wl=null}} // ekran sürerken kararmasın
 // telefonda yola çıkınca tam ekran ve yatay kilit (dik tutulan telefonda telefon.html zaten yatay çizer)
@@ -277,10 +277,13 @@ function updRig(dt){
   if(c.hit>.08&&!c.th0){thud(c.hit);c.th0=1}c.hit=Math.max(0,c.hit-dt*2.5);if(c.hit<.05)c.th0=0;
   if(mode==="play"&&!c.air){const d=c.surf>=3,sk=c.slip>.4;if((d&&v>4||sk)&&Math.random()<dt*(d?v*2.2:40)){const s=Math.sin(c.yaw),k=Math.cos(c.yaw),q=Math.random()<.5?1:-1,h=-c.C.wb/2-.3;puff(c.x+s*h+k*q*.7,c.y+.25,c.z+k*h-s*q*.7,d?(c.surf===3?0xb99a72:0x9a8a62):0xc9c9c9,d?.9:.7)}}
 }
-function resize(){const w=innerWidth,h=innerHeight;R3.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();const r=mg.getBoundingClientRect(),q=Math.min(2,devicePixelRatio);if(r.width){mg.width=r.width*q;mg.height=r.height*q}}
-let slowT=0,last=0;
+function resize(){const w=innerWidth,h=innerHeight;if(w<2||h<2)return; // tam ekrana geçerken bir an sıfır olabilir
+  R3.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();const r=mg.getBoundingClientRect(),q=Math.min(2,devicePixelRatio);if(r.width){mg.width=r.width*q;mg.height=r.height*q}}
+let slowT=0,last=0,kare=0;
+addEventListener("error",e=>{try{toast("Hata: "+(e.message||e.error))}catch{}});addEventListener("unhandledrejection",e=>{try{toast("Hata: "+(e.reason&&e.reason.message||e.reason))}catch{}});
 function frame(now){
-  requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;const dt=clamp(raw,.001,.06);tick1(dt);
+  requestAnimationFrame(frame);if((++kare&63)===0&&mode!=="load"&&R3.getContext().isContextLost())$("#c").dispatchEvent(new Event("webglcontextlost")); // çizim sessizce durduysa yeniden aç
+  const raw=(now-last)/1000;last=now;const dt=clamp(raw,.001,.06);tick1(dt);
   if(mode==="play"&&raw<.5){slowT=raw>(TEL?1/32:1/25)?slowT+raw:Math.max(0,slowT-raw*2);if(slowT>(TEL?2:5)){slowT=0;const p=R3.getPixelRatio();if(p>.7){R3.setPixelRatio(p*.8)}else if(W.quality>0){W.quality--;applyQ();toast("Akıcılık için grafik düşürüldü")}}}
 }
 function tick1(dt){

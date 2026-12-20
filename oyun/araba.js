@@ -251,8 +251,9 @@ const MODEL=[
 
 /* ---------- malzemeler ve yansıma ---------- */
 const A_MAT=[],BOYALAR=new Map;let cevreT=null,camMat2,stopMat0,golgeMat,golgeGeo,plakaGeo;
+// telefonda vernik katmanı ve yansıma yok: orta düzey ekran kartları zorlanıyor
 function aracMalzeme(renk,coklu){ // tek malzeme: pürüz, metal ve vernik köşelerden okunur
-  const m=new T3.MeshPhysicalMaterial({vertexColors:true,clearcoat:1,clearcoatRoughness:.04,roughness:.5,metalness:0}),u={value:new T3.Color(renk||0xffffff)};m.envMapIntensity=.62;
+  const m=W.tel?new T3.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:0}):new T3.MeshPhysicalMaterial({vertexColors:true,clearcoat:1,clearcoatRoughness:.04,roughness:.5,metalness:0}),u={value:new T3.Color(renk||0xffffff)};m.envMapIntensity=.62;
   m.onBeforeCompile=s=>{s.uniforms.uBoya=u;
     s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nattribute vec3 mr;varying vec3 vMR;uniform vec3 uBoya;").replace("#include <color_vertex>",`vMR=mr;vColor=color;if(min(color.r,min(color.g,color.b))>.985&&mr.x>.3&&mr.x<.4){
       #ifdef USE_INSTANCING_COLOR
@@ -265,7 +266,8 @@ function aracMalzeme(renk,coklu){ // tek malzeme: pürüz, metal ve vernik köş
   m.customProgramCacheKey=()=>"arac";m.envMap=cevreT;A_MAT.push(m);return m;
 }
 function cevreKur(){ // gökyüzü, ufuk ve yer renginden yansıma haritası; günün saatiyle değişir
-  if(!R3||!skyU)return;const s=new T3.Scene,m=new T3.ShaderMaterial({side:T3.BackSide,depthWrite:false,uniforms:{top:skyU.top,hor:skyU.hor,sc:skyU.sc,sd:skyU.sd,ng:skyU.ng},vertexShader:"varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+  if(!R3||!skyU||W.tel)return; // telefonda yansıma haritası hesaplanmaz
+  const s=new T3.Scene,m=new T3.ShaderMaterial({side:T3.BackSide,depthWrite:false,uniforms:{top:skyU.top,hor:skyU.hor,sc:skyU.sc,sd:skyU.sd,ng:skyU.ng},vertexShader:"varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
     fragmentShader:`varying vec3 d;uniform vec3 top,hor,sc,sd;uniform float ng;float h(float x){return fract(sin(x*12.98)*43758.5);}float n(float x){float i=floor(x),f=fract(x);return mix(h(i),h(i+1.),f*f*(3.-2.*f));}
     void main(){vec3 v=normalize(d);float a=atan(v.x,v.z),dag=.05+.13*n(a*2.5+9.)+.05*n(a*9.);vec3 c=mix(hor*1.15,top,pow(clamp(v.y,0.,1.),.55));float b=smoothstep(.45,.75,n(a*3.+v.y*6.)*.6+n(v.y*14.+a*2.)*.4)*smoothstep(.1,.4,v.y);c=mix(c,vec3(1.25)*(1.-ng*.92),b*.55);
     c+=sc*pow(max(dot(v,sd),0.),220.)*9.*(1.-ng*.9);c=mix(hor*vec3(.2,.24,.17),c,smoothstep(dag-.02,dag+.02,v.y));vec3 yer=hor*vec3(.2,.19,.175);c=mix(yer,c,smoothstep(-.03,.01,v.y));gl_FragColor=vec4(c,1.);}`}),k=new T3.Mesh(new T3.SphereGeometry(50,48,32),m);s.add(k);
@@ -276,7 +278,7 @@ const AGEO={};
 function aracGeoAl(t,q){const k=t+"/"+q;if(AGEO[k])return AGEO[k];const K=new Kasa(q);MODEL[t](K);const g=K.bitir();return AGEO[k]=g}
 function buildCar(t,col,plate="08 AR 053",q=2){
   if(!camMat2){
-    lampMat=new T3.MeshBasicMaterial({color:0xfff4d6});camMat2=new T3.MeshPhysicalMaterial({color:0x10181c,transparent:true,opacity:.5,roughness:.03,metalness:0,specularIntensity:1,envMapIntensity:1.5,depthWrite:false,side:T3.DoubleSide});camMat2.envMap=cevreT;A_MAT.push(camMat2);
+    lampMat=new T3.MeshBasicMaterial({color:0xfff4d6});camMat2=new (W.tel?T3.MeshStandardMaterial:T3.MeshPhysicalMaterial)({color:0x10181c,transparent:true,opacity:.5,roughness:.03,metalness:0,specularIntensity:1,envMapIntensity:1.5,depthWrite:false,side:T3.DoubleSide});camMat2.envMap=cevreT;A_MAT.push(camMat2);
     golgeMat=new T3.MeshBasicMaterial({map:ctex(cv(128,256,(d,w,h)=>{const I=d.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=Math.max(0,Math.abs(x/w-.5)*2-.55)/.45,v=Math.max(0,Math.abs(y/h-.5)*2-.72)/.28;I.data[(y*w+x)*4+3]=215*Math.max(0,1-Math.hypot(u,v))**1.4}d.putImageData(I,0,0)})),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-16});
     golgeGeo=new T3.PlaneGeometry(1,1);golgeGeo.rotateX(-Math.PI/2);plakaGeo=new T3.PlaneGeometry(.52,.114);
   }
