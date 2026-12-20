@@ -61,7 +61,7 @@ function deckQ(x,z,m=HWID[0]+.9){
     if(d<best){best=d;DK.h=lerp(ny[a],ny[b],t);DK.seg=k;DK.d=d;const L=Math.hypot(ex,ez);DK.lat=dx*ez/L-dz*ex/L}}
   return best<m;
 }
-const physH=(x,z,y)=>brS.length&&deckQ(x,z)&&y>DK.h-1.8?DK.h:groundH(x,z);
+let physH=(x,z,y)=>brS.length&&deckQ(x,z)&&y>DK.h-1.8?DK.h:groundH(x,z);
 const bump=(x,z)=>(vnoise(x/17,z/17)-.5)*1.1+(vnoise(x/5.3,z/5.3)-.5)*.28;
 // Kaldırım ve refüj yoldan bir bordür kadar yüksektir
 const KAL=1.8,kerb=()=>Q.c>3&&(Q.e>0&&Q.e<KAL||Q.c===5&&Q.d<1.7&&md[sa[Q.seg]]&&md[sb[Q.seg]])?.15:0;
@@ -76,7 +76,7 @@ function splat(x,z,y,R){
     const bk=(j>>6)*1024+(i>>6);let b=SPB.get(bk);if(!b){SPB.set(bk,b=new Float32Array(12288));b.fill(1e9,8192)}const k=(j&63)*64+(i&63),w=(1-d/R)**2/(d*d+4);b[k]+=w*y;b[k+4096]+=w;if(d<b[k+8192])b[k+8192]=d;
   }
 }
-const streams=[];
+const streams=[],suT={value:0};
 async function initHeights(){
   const r=await gunz(MAPD.h),HW=BW/2,HH=BH/2,n=HW*HH,g=new Float32Array(n);
   let prev=0,row=0;
@@ -396,13 +396,28 @@ function initRoads(scene){
     for(const[k,e]of[[brS[0],0],[brS[brS.length-1],1]]){const a=sa[k],q=sb[k],n=e?q:a,yaw=Math.atan2(nx[q]-nx[a],nz[q]-nz[a]),m=new T3.Matrix4().makeRotationY(yaw).setPosition(nx[n],ny[n],nz[n]);b.box(hw*2+2.2,6,1,0,-3.35,0,CN,m)}
     const me=new T3.Mesh(b.geo(),new T3.MeshLambertMaterial({vertexColors:true}));me.castShadow=me.receiveShadow=true;scene.add(me);
   }
-  const wm=new T3.MeshStandardMaterial({color:0x5f8f95,roughness:.18,metalness:.1,transparent:true,opacity:.86});
+  // akan dere: yüksekten alçağa akan dalgacık, kenarda köpük, gökyüzü yansıması
+  const wm=new T3.MeshStandardMaterial({color:0x3b5e5a,roughness:.16,metalness:.02,transparent:true,opacity:.92});wm.envMapIntensity=.45;
+  wm.onBeforeCompile=sh=>{sh.uniforms.suT=suT;
+    sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nattribute vec3 fl;attribute vec2 fd;varying vec3 vFl;varying vec2 vFd;").replace("#include <begin_vertex>","#include <begin_vertex>\nvFl=fl;vFd=fd;");
+    sh.fragmentShader=sh.fragmentShader.replace("#include <common>",`#include <common>
+varying vec3 vFl;varying vec2 vFd;uniform float suT;
+float sh1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float sn1(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(sh1(i),sh1(i+vec2(1,0)),f.x),mix(sh1(i+vec2(0,1)),sh1(i+vec2(1,1)),f.x),f.y);}
+float dalga(vec2 p){return sn1(vec2(p.x*.8,(p.y-suT*1.5)*.32))*.6+sn1(vec2(p.x*2.1+7.,(p.y-suT*2.3)*.9))*.3+sn1(vec2(p.x*4.3,(p.y-suT*3.1)*2.1+5.))*.1;}`)
+      .replace("#include <color_fragment>",`#include <color_fragment>
+float h0=dalga(vFl.xy),hu=dalga(vFl.xy+vec2(.15,0.))-h0,hv=dalga(vFl.xy+vec2(0.,.15))-h0;float kn=abs(vFl.z),kopuk=smoothstep(.78,.97,kn)*smoothstep(.35,.75,sn1(vec2(vFl.x*3.,(vFl.y-suT*1.6)*1.1)))*.7+smoothstep(.74,.92,h0)*.3;
+diffuseColor.rgb=mix(diffuseColor.rgb*(.8+.45*h0),vec3(.8,.85,.84),clamp(kopuk,0.,.75));diffuseColor.a*=smoothstep(1.,.86,kn);`)
+      .replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
+{vec3 T=vec3(vFd.x,0.,vFd.y),S=vec3(vFd.y,0.,-vFd.x);vec3 nw=normalize(vec3(0.,1.,0.)-(hu*S+hv*T)*2.6);normal=normalize((viewMatrix*vec4(nw,0.)).xyz);}`)
+      .replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.6,clamp(kopuk,0.,1.));")};
+  if(typeof A_MAT!=="undefined"){wm.envMap=typeof cevreT!=="undefined"?cevreT:null;A_MAT.push(wm)}
   for(const s of streams){
-    const p=[],id=[],o=s[0];
-    s.forEach((q,i)=>{const a=s[Math.max(0,i-1)],b=s[Math.min(s.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1,w=(s.w?6.2:3.4)+vnoise(i/5,3)*1.6;
-      for(const k of[1,-1])p.push(q[0]+dz/L*w*k-o[0],q[2]-(s.w?1.7:.75)-o[2],q[1]-dx/L*w*k-o[1]);
+    const p=[],id=[],fl=[],fd=[],o=s[0],yon=s[0][2]>=s[s.length-1][2]?1:-1;let v=0;
+    s.forEach((q,i)=>{const a=s[Math.max(0,i-1)],b=s[Math.min(s.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1,w=(s.w?6.2:3.4)+vnoise(i/5,3)*1.6;if(i)v+=Math.hypot(q[0]-s[i-1][0],q[1]-s[i-1][1]);
+      for(const k of[1,-1]){p.push(q[0]+dz/L*w*k-o[0],q[2]-(s.w?1.7:.75)-o[2],q[1]-dx/L*w*k-o[1]);fl.push(k*w*yon,v*yon,k);fd.push(dx/L*yon,dz/L*yon)}
       if(i)id.push(i*2-2,i*2-1,i*2,i*2-1,i*2+1,i*2)});
-    const g=new T3.BufferGeometry();g.setAttribute("position",F(p));g.setIndex(id);g.computeVertexNormals();const m=new T3.Mesh(g,wm);m.position.set(o[0],o[2],o[1]);scene.add(m);
+    const g=new T3.BufferGeometry();g.setAttribute("position",F(p));g.setAttribute("fl",F(fl));g.setAttribute("fd",new T3.Float32BufferAttribute(fd,2));g.setIndex(id);g.computeVertexNormals();const m=new T3.Mesh(g,wm);m.position.set(o[0],o[2],o[1]);m.receiveShadow=true;scene.add(m);
   }
 }
 
@@ -666,7 +681,7 @@ function setTime(i){
   sunDir.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));sun.color.set(t.sun);sun.intensity=t.si;hemi.color.set(t.hs);hemi.groundColor.set(t.hg);hemi.intensity=t.hi;
   skyU.top.value.set(t.top);skyU.hor.value.set(t.hor);skyU.sc.value.set(t.sun);skyU.ng.value=t.ng;scene0.fog.color.set(t.hor).lerp(new T3.Color(t.top),.22);scene0.fog.density=.000085*t.fog;winMat.color.set(t.ng>.2?0xffc873:0x26323a);if(typeof cevreKur==="function")cevreKur();
 }
-function updSky(p,cam,t){
+function updSky(p,cam,t){suT.value=t%1e4;
   const q=v=>Math.round(v/.664)*.664;sun.target.position.set(q(p.x),q(p.y),q(p.z));sun.position.copy(sun.target.position).addScaledVector(sunDir,320);sky.position.copy(cam);skyU.tm.value=t;
   if(W.flag){const a=W.flag.geometry.attributes.position,o=W.flagP;for(let i=0;i<a.count;i++){const x=o[i*3]+1.8;a.array[i*3+2]=Math.sin(t*5-x*2.2)*.12*x}a.needsUpdate=true}
 }

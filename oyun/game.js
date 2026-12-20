@@ -24,7 +24,7 @@ if(TEL){try{if(sessionStorage.getItem("ardanuc.acik")){if(W.quality>0){W.quality
 W.hafif=TEL&&store.get("hafif",false);if(W.hafif)W.quality=0;
 let geri=null;try{geri=JSON.parse(sessionStorage.getItem("ardanuc.geri"));sessionStorage.removeItem("ardanuc.geri")}catch{}
 const inp={st:0,th:0,br:0,hb:0},keys={},touch={l:0,r:0,g:0,b:0};
-const newCar=()=>({x:0,y:0,z:0,yaw:0,vx:0,vz:0,vy:0,r:0,st:0,vf:0,vl:0,gy:0,air:0,pitch:0,roll:0,lp:0,lr:0,spin:0,surf:0,e:0,slip:0,gear:1,rpm:900,dist:0,hit:0,C:CARS[0]});
+const newCar=()=>({x:0,y:0,z:0,yaw:0,vx:0,vz:0,vy:0,r:0,st:0,vf:0,vl:0,gy:0,air:0,pitch:0,roll:0,lp:0,lr:0,spin:0,surf:0,e:0,slip:0,gear:1,rpm:900,dist:0,hit:0,p:null,C:CARS[0]});
 car=newCar();
 function putCar(x,z,yaw){Object.assign(car,newCar(),{x,z,yaw,C:CARS[sel.car]});car.y=car.gy=physH(x,z,1e9);snapCam=true}
 let snapCam=true;
@@ -36,14 +36,14 @@ function toRoad(x,z,keepYaw){ // en yakın yola koy
 }
 
 /* ---------- sürüş fiziği ---------- */
-const G=9.81;
+const G=9.81,SUR={k:1.9,e:.05,rd:7,ru:3.6,g:1.25,sf:8,sr:9,d:.5};
 function step(c,dt){
   const C=c.C,s=Math.sin(c.yaw),k=Math.cos(c.yaw);let vf=c.vx*s+c.vz*k,vl=c.vx*k-c.vz*s;
   const dk=brS.length&&deckQ(c.x,c.z)&&c.y>DK.h-1.8,on=roadQ(c.x,c.z),e=dk?-1:on?Q.e:99;c.e=e;c.surf=dk?0:e<.6?[0,1,2,3,0,0,1][Q.c]:e<KAL&&Q.c>3?2:4;c.cad=on&&e<6?sn[Q.seg]:0;c.ysn=on?Q.c:0;
   const mu=.98*C.grip*(c.surf===4?lerp(.5,.8,C.off):[1,.95,.88,lerp(.66,.86,C.off)][c.surf]);
   const hb=C.wb/2,ht=C.tr/2,H=(f,l)=>physH(c.x+s*f*hb+k*l*ht,c.z+k*f*hb-s*l*ht,c.y),fl=H(1,1),fr=H(1,-1),rl=H(-1,1),rr=H(-1,-1);
   const gy=(fl+fr+rl+rr)/4,sl=(fl+fr-rl-rr)/2/C.wb,sr=(fl+rl-fr-rr)/2/C.tr;
-  const maxSt=Math.min(.62,Math.atan(C.wb*mu*G*1.2/Math.max(vf*vf,1))+.035),tg=inp.st*maxSt,rate=(Math.abs(tg)<Math.abs(c.st)||tg*c.st<0?4.5:2.4)*dt;c.st+=clamp(tg-c.st,-rate,rate);
+  const maxSt=Math.min(.62,Math.atan(C.wb*mu*G*SUR.k/Math.max(vf*vf,1))+SUR.e),tg=inp.st*maxSt,rate=(Math.abs(tg)<Math.abs(c.st)||tg*c.st<0?SUR.rd:SUR.ru)*dt;c.st+=clamp(tg-c.st,-rate,rate);
   let ax=0,al=0;c.slip=0;
   if(c.y<=gy+.1){
     const cs=1/Math.hypot(1,sl,sr);let drive=0,brk=0;
@@ -57,8 +57,8 @@ function step(c,dt){
     if(!inp.th&&!inp.br&&Math.abs(vf)<.5&&Math.abs(sl)<.5){ax=0;c.vx-=s*vf*.2;c.vz-=k*vf*.2}
     const kd=vf<0?0:clamp((vf-2.5)/4,0,1),a=C.wb*.49,b=C.wb*.51,av=Math.max(Math.abs(vf),2.5);
     const sf=Math.atan2(vl+a*c.r,av)-c.st,sb2=Math.atan2(vl-b*c.r,av),gr=(inp.hb?.42:1.08)*(C.awd?1:1-.12*clamp(inp.th*(1-vf/30),0,1));
-    const Ff=-mu*G*cs*.5*Math.tanh(8*sf),Fr=-mu*G*cs*.5*gr*Math.tanh(9*sb2);
-    al=lerp(al*.2,Ff+Fr+al*.6,kd);c.r+=((a*Ff*Math.cos(c.st)-b*Fr)/(C.wb*C.wb*.27))*dt*kd;c.r-=c.r*dt*1.1*kd;
+    const Ff=-mu*G*cs*.5*SUR.g*Math.tanh(SUR.sf*sf),Fr=-mu*G*cs*.5*SUR.g*gr*Math.tanh(SUR.sr*sb2);
+    al=lerp(al*.2,Ff+Fr+al*.6,kd);c.r+=((a*Ff*Math.cos(c.st)-b*Fr)/(C.wb*C.wb*.27))*dt*kd;c.r-=c.r*dt*SUR.d*kd;
     c.r+=(vf*Math.tan(c.st)/C.wb-c.r)*(1-kd)*Math.min(1,dt*14);const kl=vl*(1-kd)*Math.min(1,dt*12);c.vx-=k*kl;c.vz+=s*kl;
     c.slip=Math.max(c.slip*.5,(Math.abs(sb2)-.13)*8*kd);
     const vgy=clamp((gy-c.gy)/dt,-14,14);if(c.air>.25){c.hit=Math.max(c.hit,clamp(-(c.vy-vgy)/9,0,1));}
@@ -112,7 +112,7 @@ function autopilot(c){
 const traffic=[];
 function updTraffic(dt){
   const want=mode==="play"&&rp.d<700?[4,7,9][W.quality]:0;
-  if(traffic.length<want&&Math.random()<dt*2.5){const s=rp.s+(Math.random()<.5?-1:1)*(260+Math.random()*800),dir=Math.random()<.5?1:-1;if(s>60&&s<RLEN-60&&traffic.every(q=>Math.abs(q.s-s)>40)){const t=[0,0,0,1,1,2,2,3,4][Math.random()*9|0],m=buildCar(t,COLORS[Math.random()*COLORS.length|0][1],"08 "+["AB","AC","AD","AF"][Math.random()*4|0]+" "+(100+Math.random()*899|0),W.tel?1:2);scene.add(m.g);traffic.push({s,dir,t,m,C:CARS[t],v:8,k:.62+Math.random()*.25,stun:0,x:0,z:0,yaw:0,y:0,spin:0})}}
+  if(traffic.length<want&&Math.random()<dt*2.5){const s=rp.s+(Math.random()<.5?-1:1)*(260+Math.random()*800),dir=Math.random()<.5?1:-1;if(s>60&&s<RLEN-60&&traffic.every(q=>Math.abs(q.s-s)>40)){const t=[0,0,0,1,1,2,2,3,4][Math.random()*9|0],m=buildCar(t,COLORS[Math.random()*COLORS.length|0][1],"08 "+["AB","AC","AD","AF"][Math.random()*4|0]+" "+(100+Math.random()*899|0),W.tel?1:2);scene.add(m.g);traffic.push({s,dir,t,m,C:CARS[t],v:8,k:.62+Math.random()*.25,stun:0,x:0,z:0,yaw:0,y:0,spin:0,ilk:1})}}
   for(let i=traffic.length-1;i>=0;i--){
     const q=traffic[i];if(!want&&mode!=="pause"||Math.abs(q.s-rp.s)>1300||q.s<20||q.s>RLEN-20){scene.remove(q.m.g);q.m.at();traffic.splice(i,1);continue}
     let v=99;for(let d=0;d<40;d+=8)v=Math.min(v,Math.sqrt(routeAt(q.s+q.dir*d,ro).v**2+6*d));v=Math.min(v*q.k,19);
@@ -120,8 +120,8 @@ function updTraffic(dt){
     if(ah>0&&ah<11+q.v*1.3&&Math.abs(lat)<2.1){v=Math.min(v,Math.max(0,(ah-6.5)*.8));if(v<2&&!q.hk){q.hk=1;horn(.25,Math.hypot(dx,dz))}}else if(ah<-10)q.hk=0;
     for(const p of traffic)if(p!==q&&p.dir===q.dir){const a=(p.s-q.s)*q.dir;if(a>0&&a<24)v=Math.min(v,Math.max(0,(a-8)*.8))}
     if(q.stun>0){q.stun-=dt;v=0}q.v+=clamp(v-q.v,-7*dt,2.2*dt);q.s+=q.dir*q.v*dt;
-    const o=routeAt(q.s,ro);q.yaw=o.yaw+(q.dir>0?0:Math.PI);q.x=o.x-Math.cos(q.yaw)*o.l;q.z=o.z+Math.sin(q.yaw)*o.l;const hb=q.C.wb/2,a=physH(q.x+Math.sin(q.yaw)*hb,q.z+Math.cos(q.yaw)*hb,1e9),b=physH(q.x-Math.sin(q.yaw)*hb,q.z-Math.cos(q.yaw)*hb,1e9);
-    q.m.g.position.set(q.x,(a+b)/2+.035,q.z);q.m.g.rotation.set(-Math.atan((a-b)/q.C.wb),q.yaw,0,"YXZ");q.spin+=q.v/q.C.r*dt;for(const w of q.m.wh)w.m.rotation.x=q.spin;q.m.tail.color.set(v<q.v-.5?0xff2a1a:W.night>.2?0xb01810:0x8a1010);
+    const yer=s=>{const o=routeAt(s,ro),y=o.yaw+(q.dir>0?0:Math.PI);return[o.x-Math.cos(y)*o.l,o.z+Math.sin(y)*o.l]},A=yer(q.s-q.dir*3),B=yer(q.s+q.dir*3),hy=Math.atan2(B[0]-A[0],B[1]-A[1]);q.yaw=q.ilk?hy:q.yaw+wrap(hy-q.yaw)*Math.min(1,dt*8);q.ilk=0;q.x=(A[0]+B[0])/2;q.z=(A[1]+B[1])/2;const hb=q.C.wb/2,a=physH(q.x+Math.sin(q.yaw)*hb,q.z+Math.cos(q.yaw)*hb,1e9),b=physH(q.x-Math.sin(q.yaw)*hb,q.z-Math.cos(q.yaw)*hb,1e9);
+    const yy=(a+b)/2+.035;q.y=q.y&&Math.abs(q.y-yy)<2?lerp(q.y,yy,Math.min(1,dt*14)):yy;q.m.g.position.set(q.x,q.y,q.z);q.m.g.rotation.set(-Math.atan((a-b)/q.C.wb),q.yaw,0,"YXZ");q.spin+=q.v/q.C.r*dt;for(const w of q.m.wh)w.m.rotation.x=q.spin;q.m.tail.color.set(v<q.v-.5?0xff2a1a:W.night>.2?0xb01810:0x8a1010);
   }
 }
 
@@ -285,8 +285,10 @@ function frame(now){
 }
 function tick1(dt){
   tNow+=dt;
-  if(mode==="play"||mode==="count"){readInput();acc+=dt;while(acc>=1/120){step(car,1/120);acc-=1/120}trackRoute(car);updTraffic(dt);updRace(dt)}else if(mode==="menu"){updTraffic(dt)}
-  updRig(dt);updCam(dt);updTerrain(cam.position,mode==="menu"?12:5);updSehir(cam.position,mode==="menu"?12:5);updVeg(cam.position,mode==="menu"?12:4);updSky(car,cam.position,tNow);updPuffs(dt);updAudio();updHud(dt);R3.render(scene,cam);
+  if(mode==="play"||mode==="count"){readInput();acc+=dt;while(acc>=1/120){const c=car;c.p={x:c.x,y:c.y,z:c.z,yaw:c.yaw,pitch:c.pitch,roll:c.roll};step(car,1/120);acc-=1/120}trackRoute(car);updTraffic(dt);updRace(dt)}else if(mode==="menu"){updTraffic(dt)}
+  // ekran fizik adımlarının arasını gösterir: 90-120 Hz ekranlarda titreme olmaz
+  let sv=null;const p=car.p;if(p&&(mode==="play"||mode==="count")&&Math.hypot(p.x-car.x,p.z-car.z)<5){const a=clamp(acc*120,0,1),c=car;sv={x:c.x,y:c.y,z:c.z,yaw:c.yaw,pitch:c.pitch,roll:c.roll};c.x=lerp(p.x,c.x,a);c.y=lerp(p.y,c.y,a);c.z=lerp(p.z,c.z,a);c.yaw=p.yaw+wrap(sv.yaw-p.yaw)*a;c.pitch=lerp(p.pitch,c.pitch,a);c.roll=lerp(p.roll,c.roll,a)}
+  updRig(dt);updCam(dt);updTerrain(cam.position,mode==="menu"?12:5);updSehir(cam.position,mode==="menu"?12:5);updVeg(cam.position,mode==="menu"?12:4);updSky(car,cam.position,tNow);updPuffs(dt);updAudio();updHud(dt);R3.render(scene,cam);if(sv)Object.assign(car,sv);
 }
 async function main(){
   const bar=async(p,t)=>{$("#lb").style.width=p+"%";$("#lt").textContent=t;await tick();await tick()};
