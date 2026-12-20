@@ -33,8 +33,18 @@ function ilRoad(x,z,y){ // en yakın yol; y verilirse tünel ve köprü yalnız 
   }
   if(best>10)return false;IRQ.e=best;IRQ.h=IRQ.t?IRQ.h0:sh/sw;return true;
 }
+function ilCut(x,z,gr){ // yakındaki bütün yollara göre araziyi yalnızca indir (yarmadaki yol gömülmesin)
+  const t=ilTile(x,z);if(!t||!t.hash)return gr;const L=t.hash[(((z-t.z0)/IHC)|0)*IHN+(((x-t.x0)/IHC)|0)];if(!L)return gr;
+  const g=t.g;let r=gr;
+  for(let q=0;q<L.length;q++){
+    const o=L[q]*8,ty=g[o+7];if(ty===1)continue;const ax=g[o],az=g[o+1],bx=g[o+2]-ax,bz=g[o+3]-az;
+    const k=clamp(((x-ax)*bx+(z-az)*bz)/(bx*bx+bz*bz+1e-6),0,1),e=Math.hypot(x-ax-bx*k,z-az-bz*k)-HWID[g[o+6]];if(e>9)continue;
+    const h=g[o+4]+(g[o+5]-g[o+4])*k,c=ty===2?(e<2?h-3:r):lerp(h-.35,gr,sst(.5,9,e));if(c<r)r=c;
+  }
+  return r;
+}
 function ilPhys(x,z,y){
-  const gr=ilH(x,z);if(!ilRoad(x,z,y))return gr;
+  const gr=ilCut(x,z,ilH(x,z));if(!ilRoad(x,z,y))return gr;
   if(IRQ.t===1)return IRQ.h; // tünel içi
   if(IRQ.t===2)return IRQ.e<1.4?IRQ.h:gr; // köprü tabliyesi
   return lerp(IRQ.h,Math.min(gr,IRQ.h),sst(.6,3.4,IRQ.e));
@@ -97,7 +107,7 @@ const ilNode=(t,x,z,s,l,p)=>({t,x,z,s,l,p,ch:null,mesh:null,used:0,mat:null,own:
 function ilBuild(n){
   if(n.skip){n.mesh=false;return}
   const c=n.s/CQ,w=CV+2;let mn=1e9,mx=-1e9;
-  for(let j=0;j<w;j++)for(let i=0;i<w;i++){const h=ilH(n.x+(i-1)*c,n.z+(j-1)*c);HG[j*w+i]=h;if(h<mn)mn=h;if(h>mx)mx=h}
+  for(let j=0;j<w;j++)for(let i=0;i<w;i++){const X=n.x+(i-1)*c,Z=n.z+(j-1)*c,h=c<40?ilCut(X,Z,ilH(X,Z)):ilH(X,Z);HG[j*w+i]=h;if(h<mn)mn=h;if(h>mx)mx=h}
   const tot=CV*CV+4*CV,p=new Float32Array(tot*3),nn=new Float32Array(tot*3);n.y=(mn+mx)/2;
   const put=(k,i,j,drop)=>{const q=(j+1)*w+i+1,h=HG[q],dx=HG[q-1]-HG[q+1],dz=HG[q-w]-HG[q+w],L=Math.hypot(dx,2*c,dz);p[k*3]=i*c;p[k*3+1]=h-n.y-drop;p[k*3+2]=j*c;nn[k*3]=dx/L;nn[k*3+1]=2*c/L;nn[k*3+2]=dz/L};
   for(let j=0;j<CV;j++)for(let i=0;i<CV;i++)put(j*CV+i,i,j,0);
