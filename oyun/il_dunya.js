@@ -212,12 +212,40 @@ function ilBridges(t,S2){
   const m=new T3.Mesh(g,ilBetM);m.position.set(t.x0,0,t.z0);m.castShadow=m.receiveShadow=true;ilGrp.add(m);return m;
 }
 
+/* ---------- su: baraj gölleri ve Karadeniz; rüzgârla kıpırdayan dalgacıklar, gökyüzü yansıması, güneş parıltısı ---------- */
+let ilDenizM;
+function ilSu(deniz,derin,sig){
+  const m=new T3.MeshStandardMaterial({color:derin,roughness:deniz?.12:.09,metalness:0,envMapIntensity:.8});if(window.A_MAT)A_MAT.push(m);
+  m.customProgramCacheKey=()=>"ilsu"+deniz;
+  m.onBeforeCompile=sh=>{sh.uniforms.suT=suT;sh.uniforms.sig={value:new T3.Color(sig)};
+    sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vWP;").replace("#include <begin_vertex>","#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.)).xyz;");
+    sh.fragmentShader=sh.fragmentShader.replace("#include <common>",`#include <common>
+varying vec3 vWP;uniform float suT;uniform vec3 sig;
+float wh1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float wn1(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh1(i),wh1(i+vec2(1,0)),f.x),mix(wh1(i+vec2(0,1)),wh1(i+vec2(1,1)),f.x),f.y);}
+float dlg(vec2 p){float t=suT;p/=${deniz?"2.2":"1."};
+  return wn1(p/9.+vec2(t*.31,t*.17))*.42+wn1(p/3.7+vec2(-t*.52,t*.38))*.28+wn1(p/1.6+vec2(t*.8,-t*.61))*.14+wn1(p/27.+vec2(t*.09,-t*.12))*.16;}`)
+      .replace("#include <color_fragment>",`#include <color_fragment>
+float wd=distance(cameraPosition,vWP),wk=1./(1.+wd/${deniz?"900.":"450."}),h0=dlg(vWP.xz);
+float hx=dlg(vWP.xz+vec2(.35,0.))-h0,hz=dlg(vWP.xz+vec2(0.,.35))-h0;
+diffuseColor.rgb=mix(diffuseColor.rgb,sig,smoothstep(.35,.85,h0)*.55);`)
+      .replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
+{float a=${deniz?"5.":"3.2"}*wk;vec3 nw=normalize(vec3(-hx*a/.35*.35*3.,1.,-hz*a/.35*.35*3.));normal=normalize((viewMatrix*vec4(nw,0.)).xyz);}`)
+      .replace("#include <opaque_fragment>",`{vec3 V=normalize(vViewPosition);float fr=pow(1.-clamp(dot(normal,V),0.,1.),4.);vec3 sk=vec3(.62,.74,.86);
+#ifdef USE_FOG
+sk=fogColor;
+#endif
+outgoingLight=mix(outgoingLight,sk*.85,fr*.6);${deniz?"outgoingLight+=vec3(.9,.95,1.)*smoothstep(.86,.97,h0)*.12*wk;":""}}
+#include <opaque_fragment>`)};
+  return m;
+}
+
 /* ---------- kurulum ---------- */
 async function initIl(scene){
   if(!IL)return;ilGrp=new T3.Group;scene.add(ilGrp);ilNB=sn.length;sn.push(...IL.names.map(s=>s||0));
   ilRM=[0,1,2,3].map(c=>{const o=[3,2,1,0][c];return new T3.MeshLambertMaterial({map:roadTex(c),transparent:true,polygonOffset:true,polygonOffsetFactor:-2-o,polygonOffsetUnits:-4-o*2})});
   ilTunM=new T3.MeshLambertMaterial({color:0x8f8b84,side:T3.DoubleSide});ilLampM=new T3.MeshBasicMaterial({color:0xffe6a6,side:T3.DoubleSide});ilBetM=new T3.MeshLambertMaterial({color:0x9c968c,side:T3.DoubleSide});
-  ilSuM=new T3.MeshStandardMaterial({color:0x1f4652,roughness:.2,metalness:0,envMapIntensity:.7});if(window.A_MAT)A_MAT.push(ilSuM);
+  ilSuM=ilSu(0,0x1d5a5c,0x3f8f80);ilDenizM=ilSu(1,0x153a52,0x2f6f86);
   // genel görünüm (uzak dağlar)
   const r=await gunz(IL.ov.d);ilOvW=IL.ov.w;ilOvH=IL.ov.h;const u=new Uint16Array(r.buffer.slice(r.byteOffset,r.byteOffset+ilOvW*ilOvH*2));ilOv=new Float32Array(u.length);for(let i=0;i<u.length;i++)ilOv[i]=u[i]-100;
   const MW=IL.I1-IL.I0,MH=IL.J1-IL.J0;ilOvMask=new T3.DataTexture(new Uint8Array(MW*MH),MW,MH,T3.RedFormat);ilOvMask.unpackAlignment=1;ilOvMask.needsUpdate=true;
@@ -237,7 +265,7 @@ async function initIl(scene){
       #endif`)};
   const om2=new T3.Mesh(g,om);om2.position.set(IL.I0*ILS,0,IL.J0*ILS);om2.frustumCulled=false;scene.add(om2);
   // Karadeniz ve göller
-  const sea=new T3.Mesh(new T3.PlaneGeometry(1,1),ilSuM);sea.rotation.x=-Math.PI/2;sea.scale.set(MW*ILS+120000,MH*ILS+120000,1);sea.position.set(IL.I0*ILS+MW*ILS/2-50000,0,IL.J0*ILS+MH*ILS/2-50000);scene.add(sea);
+  const sea=new T3.Mesh(new T3.PlaneGeometry(1,1),ilDenizM);sea.rotation.x=-Math.PI/2;sea.scale.set(MW*ILS+120000,MH*ILS+120000,1);sea.position.set(IL.I0*ILS+MW*ILS/2-50000,0,IL.J0*ILS+MH*ILS/2-50000);scene.add(sea);
   for(const L of IL.lakes){
     const pt=[];for(let i=0;i<L.p.length;i+=2)pt.push(new T3.Vector2(L.p[i],L.p[i+1]));if(pt.length>2&&pt[0].distanceTo(pt[pt.length-1])<1)pt.pop();
     const tr=T3.ShapeUtils.triangulateShape(pt,[]);if(!tr.length)continue;const cx=pt[0].x,cz=pt[0].y,P=[];for(const v of pt)P.push(v.x-cx,0,v.y-cz);
