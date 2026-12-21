@@ -195,8 +195,8 @@ function go(){tamEkran();uyanik();initAudio();store.set("car",sel.car);store.set
 function bindUI(){
   $("#menu").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;if(d.car){if(+d.car===4&&sel.car!==4)sel.col=6;sel.car=+d.car;refreshRig()}if(d.col){sel.col=+d.col;refreshRig()}if(d.start){sel.start=d.start;sel.race=-1;menuStart()}if(d.race){sel.race=+d.race;putOnRoute(RACES[sel.race].a,1);trackRoute(car,true)}if(d.time){setTime(+d.time);store.set("time",+d.time)}if(d.q){W.quality=+d.q;store.set("q",W.quality);store.set("hafif",false);applyQ()}if(b.id==="go")return go();drawMenu()});
   $("#pr").onclick=()=>{uyanik();tamEkran();setMode(race&&race.cd>0?"count":"play")};$("#pm").onclick=$("#ex").onclick=()=>{endRace();auto=false;setMode("menu");if(sel.race<0)menuStart();else{putOnRoute(RACES[sel.race].a,1);trackRoute(car,true)}drawMenu()};$("#pa").onclick=$("#ea").onclick=()=>{if(sel.race>=0){startRace(sel.race);setMode("count")}else{menuStart();setMode("play")}};
-  $("#bm").onclick=openMap;$("#bp").onclick=()=>setMode("pause");$("#bc").onclick=()=>key("KeyC");$("#br").onclick=()=>key("KeyR");$("#bo").onclick=()=>key("KeyO");$("#mx").onclick=()=>setMode("play");
-  $("#mapc").addEventListener("click",e=>{const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*WW,z=(e.clientY-r.top)/r.height*WH;if(race){toast("Yarış sırasında ışınlanamazsın.");return}toRoad(x,z);trackRoute(car,true);setMode("play");toast("En yakın yola konuldun.")});
+  $("#bm").onclick=openMap;$("#mil").onclick=()=>{mapIl=!mapIl;openMap()};$("#bp").onclick=()=>setMode("pause");$("#bc").onclick=()=>key("KeyC");$("#br").onclick=()=>key("KeyR");$("#bo").onclick=()=>key("KeyO");$("#mx").onclick=()=>setMode("play");
+  $("#mapc").addEventListener("click",e=>{const r=e.target.getBoundingClientRect(),T=mapT,x=T?T.x0+(e.clientX-r.left)/r.width*T.w:(e.clientX-r.left)/r.width*WW,z=T?T.z0+(e.clientY-r.top)/r.height*T.h:(e.clientY-r.top)/r.height*WH;if(race){toast("Yarış sırasında ışınlanamazsın.");return}toRoad(x,z);trackRoute(car,true);setMode("play");toast("En yakın yola konuldun.")});
   for(const[id,k]of[["#tl","l"],["#tr","r"],["#tg","g"],["#tb","b"]]){const b=$(id),f=v=>e=>{e.preventDefault();touch[k]=v;b.classList.toggle("dn",!!v)};b.addEventListener("pointerdown",e=>{f(1)(e);try{b.releasePointerCapture(e.pointerId)}catch{}});b.addEventListener("pointerenter",e=>{if(e.pointerType==="touch")f(1)(e)});for(const q of["pointerup","pointercancel","pointerleave"])b.addEventListener(q,f(0));b.addEventListener("touchstart",e=>e.preventDefault(),{passive:false})}
   addEventListener("contextmenu",e=>{if(TEL)e.preventDefault()});for(const q of["gesturestart","dblclick"])document.addEventListener(q,e=>e.preventDefault());
   if(/\/oyun\//.test(location.pathname))show("#geri",true);
@@ -242,8 +242,11 @@ function drawMini(){
   if(race){const o=routeAt(race.r.gates[race.i],ro);let dx=o.x-car.x,dz=o.z-car.z;const d=Math.hypot(dx,dz),m=w*.42/z;if(d>m){dx*=m/d;dz*=m/d}c.fillStyle="#e23b2e";c.strokeStyle="#fff";c.lineWidth=3;c.beginPath();c.arc(car.x+dx,car.z+dz,11,0,7);c.fill();c.stroke()}
   c.restore();c.save();c.translate(w/2,h*.62);c.fillStyle="#e23b2e";c.strokeStyle="#fff";c.lineWidth=w/110;const a=w/22;c.beginPath();c.moveTo(0,-a*1.2);c.lineTo(a*.8,a);c.lineTo(0,a*.5);c.lineTo(-a*.8,a);c.closePath();c.fill();c.stroke();c.restore();
 }
+let mapT=null,mapIl=true;
 function openMap(){
-  setMode("map");const m=$("#mapc"),c=m.getContext("2d"),k=m.width/WW;c.drawImage(macro,0,0,m.width,m.height);c.lineCap=c.lineJoin="round";
+  setMode("map");const m=$("#mapc");$("#mil").hidden=!IL;
+  if(IL&&mapIl){mapT=ilHarita(m);$("#mil").textContent="Ardanuç";return}
+  mapT=null;if(IL)$("#mil").textContent="Bütün Artvin";m.width=1800;m.height=900;m.style.width="";const c=m.getContext("2d"),k=m.width/WW;c.drawImage(macro,0,0,m.width,m.height);c.lineCap=c.lineJoin="round";
   for(const[cl,col,wd]of[[3,"#e2bf8a",1],[2,"#f2efe6",1.3],[6,"#f2efe6",1.3],[1,"#f2efe6",2],[4,"#f2efe6",2],[0,"#fff",4.5],[5,"#fff",5]]){c.strokeStyle=col;c.lineWidth=wd;c.beginPath();for(const[q,l]of MAPD.roads)if(q===cl){c.moveTo(nx[l[0]]*k,nz[l[0]]*k);for(const n of l)c.lineTo(nx[n]*k,nz[n]*k)}c.stroke()}
   c.textAlign="center";c.textBaseline="middle";const dolu=[],on={"Ardanuç":0,"Geçitli":1,"Güleş":1,"Hive Yaylası":1,"Bulanık":1};for(const[n,t,x,z]of[...MAPD.places].sort((a,b)=>(on[a[0]]??(a[1]==="village"?2:3))-(on[b[0]]??(b[1]==="village"?2:3)))){const f=t==="town"?38:n in on?28:20,nm=n==="yayla"?"Yayla":n;c.font=`800 ${f}px Overpass,Arial`;const w=c.measureText(nm).width+18,X=clamp(x*k,w/2+6,m.width-w/2-6),Y=clamp(z*k-28,22,m.height-20);if(dolu.some(q=>Math.abs(q[0]-X)<(q[2]+w)/2+3&&Math.abs(q[1]-Y)<(q[3]+f)*.72+2))continue;dolu.push([X,Y,w,f]);c.fillStyle=t==="town"?"#e23b2e":"#0a4da0";c.beginPath();c.roundRect(X-w/2,Y-f*.7,w,f*1.4,6);c.fill();c.fillStyle="#fff";c.fillText(nm,X,Y+2)}
   c.fillStyle="#e23b2e";c.strokeStyle="#fff";c.lineWidth=5;c.beginPath();c.arc(car.x*k,car.z*k,13,0,7);c.fill();c.stroke();
@@ -291,7 +294,7 @@ function tick1(dt){
   if(mode==="play"||mode==="count"){readInput();acc+=dt;while(acc>=1/120){const c=car;c.p={x:c.x,y:c.y,z:c.z,yaw:c.yaw,pitch:c.pitch,roll:c.roll};step(car,1/120);acc-=1/120}trackRoute(car);updTraffic(dt);updRace(dt)}else if(mode==="menu"){updTraffic(dt)}
   // ekran fizik adımlarının arasını gösterir: 90-120 Hz ekranlarda titreme olmaz
   let sv=null;const p=car.p;if(p&&(mode==="play"||mode==="count")&&Math.hypot(p.x-car.x,p.z-car.z)<5){const a=clamp(acc*120,0,1),c=car;sv={x:c.x,y:c.y,z:c.z,yaw:c.yaw,pitch:c.pitch,roll:c.roll};c.x=lerp(p.x,c.x,a);c.y=lerp(p.y,c.y,a);c.z=lerp(p.z,c.z,a);c.yaw=p.yaw+wrap(sv.yaw-p.yaw)*a;c.pitch=lerp(p.pitch,c.pitch,a);c.roll=lerp(p.roll,c.roll,a)}
-  updRig(dt);updCam(dt);updTerrain(cam.position,mode==="menu"?12:5);updIl(cam.position,mode==="menu"?12:5);ilBekle();updSehir(cam.position,mode==="menu"?12:5);updVeg(cam.position,mode==="menu"?12:4);updSky(car,cam.position,tNow);updPuffs(dt);updAudio();updHud(dt);R3.render(scene,cam);if(sv)Object.assign(car,sv);
+  updRig(dt);updCam(dt);updTerrain(cam.position,mode==="menu"?12:5);updIl(cam.position,mode==="menu"?12:5);ilBekle();updSehir(cam.position,mode==="menu"?12:5);updVeg(cam.position,mode==="menu"?12:4);if(IL)updIlVeg(cam.position,mode==="menu"?8:3);updSky(car,cam.position,tNow);updPuffs(dt);updAudio();updHud(dt);R3.render(scene,cam);if(sv)Object.assign(car,sv);
 }
 async function main(){
   const bar=async(p,t)=>{$("#lb").style.width=p+"%";$("#lt").textContent=t;await tick();await tick()};
@@ -302,7 +305,7 @@ async function main(){
   await initHeights();await bar(35,"Uydu dokusu hazırlanıyor");await initTextures(R3.capabilities.maxTextureSize,p=>{$("#lb").style.width=35+p*16+"%"});show("#esri",!!W.esri);await bar(52,"Dağlar kuruluyor");initSky(scene);initTerrain(scene);if(IL)await initIl(scene);else initFar(scene);
   await bar(62,"Yollar döşeniyor");initRoads(scene);await bar(76,"Köyler kuruluyor");initVillages(scene);initVeg(scene);initSehir(scene);initPuffs();initRaces();
   spot=new T3.SpotLight(0xfff0d0,0,150,.52,.55,1.6);setTime(store.get("time",1));refreshRig();menuStart();applyQ();
-  await bar(86,"Ağaçlar dikiliyor");updCam(.1);for(let i=0;i<400;i++){const a=updTerrain(cam.position,30)+updIl(cam.position,30)+(W.esri&&i<160?hrBusy+hrWant.size:0),b=updVeg(cam.position,30);if(a+b+updSehir(cam.position,30)<=0&&i>8)break;if(i%4===0)await bar(86+Math.min(13,i/6),"Ağaçlar dikiliyor")}
+  await bar(86,"Ağaçlar dikiliyor");updCam(.1);for(let i=0;i<400;i++){const a=updTerrain(cam.position,30)+updIl(cam.position,30)+(W.esri&&i<160?hrBusy+hrWant.size:0),b=updVeg(cam.position,30)+(IL?updIlVeg(cam.position,30):0);if(a+b+updSehir(cam.position,30)<=0&&i>8)break;if(i%4===0)await bar(86+Math.min(13,i/6),"Ağaçlar dikiliyor")}
   bindUI();drawMenu();show("#load",false);setMode("menu");if(geri&&geri.s&&Number.isFinite(geri.x+geri.z+geri.yaw)){putCar(geri.x,geri.z,geri.yaw);trackRoute(car,true);setMode("pause")}last=performance.now();requestAnimationFrame(frame);
 }
 main().catch(e=>{console.error(e);$("#lt").textContent="Oyun açılamadı: "+e.message});

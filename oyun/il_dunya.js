@@ -34,8 +34,10 @@ function ilRoad(x,z,y){ // en yakın yol; y verilirse tünel ve köprü yalnız 
   if(best>10)return false;IRQ.e=best;IRQ.h=IRQ.t?IRQ.h0:sh/sw;return true;
 }
 function ilCut(x,z,gr){ // yakındaki bütün yollara göre araziyi yalnızca indir (yarmadaki yol gömülmesin)
-  const t=ilTile(x,z);if(!t||!t.hash)return gr;const L=t.hash[(((z-t.z0)/IHC)|0)*IHN+(((x-t.x0)/IHC)|0)];if(!L)return gr;
-  const g=t.g;let r=gr;
+  const t=ilTile(x,z);if(!t||!t.hash)return gr;const hk=(((z-t.z0)/IHC)|0)*IHN+(((x-t.x0)/IHC)|0);let r=gr;
+  const D=t.dh&&t.dh[hk];if(D)for(const o of D){const g=t.dg,ax=g[o],az=g[o+1],bx=g[o+2]-ax,bz=g[o+3]-az,k=clamp(((x-ax)*bx+(z-az)*bz)/(bx*bx+bz*bz+1e-6),0,1),e=Math.hypot(x-ax-bx*k,z-az-bz*k)-g[o+6];if(e>22)continue;
+    const c=lerp(g[o+4]+(g[o+5]-g[o+4])*k-.9,gr,sst(-1,22,e));if(c<r)r=c}
+  const L=t.hash[hk];if(!L)return r;const g=t.g;
   for(let q=0;q<L.length;q++){
     const o=L[q]*8,ty=g[o+7];if(ty===1)continue;const ax=g[o],az=g[o+1],bx=g[o+2]-ax,bz=g[o+3]-az;
     const k=clamp(((x-ax)*bx+(z-az)*bz)/(bx*bx+bz*bz+1e-6),0,1),e=Math.hypot(x-ax-bx*k,z-az-bz*k)-HWID[g[o+6]];if(e>9)continue;
@@ -84,10 +86,11 @@ async function ilLoad(t){
     const [hb,rj,im]=await Promise.all([
       fetch(`il/h/${t.I}_${t.J}.bin`).then(r=>{if(!r.ok)throw Error("h");return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()}),
       fetch(`il/y/${t.I}_${t.J}.json`).then(r=>r.json()),ilImg(`il/s/${t.I}_${t.J}.jpg`)]);
-    if(t.s!==1)return;
+    const [bj,fb,dj]=await Promise.all([fetch(`il/b/${t.I}_${t.J}.json`).then(r=>r.json()).catch(()=>null),ilGz(`il/f/${t.I}_${t.J}.bin`).catch(()=>null),fetch(`il/d/${t.I}_${t.J}.json`).then(r=>r.json()).catch(()=>null)]);
+    if(t.s!==1)return;t.F=fb?new Uint8Array(fb):null;ilDereKur(t,dj?dj.d:[]);
     const d=new Uint16Array(hb),w=INC+1,H=new Float32Array(w*w);for(let j=0;j<w;j++){let a=0;for(let i=0;i<w;i++){a=(a+d[j*w+i])&65535;H[j*w+i]=a/10-100}}
     t.H=H;t.p=rj.p||[];t.tex=ilTexOf(im);t.mat=ilMat(t.tex,t.x0,t.z0,ILS,t);ilRoads(t,rj.r||[]);
-    t.root=ilNode(t,t.x0,t.z0,ILS,0,null);t.root.mat=t.mat;ilBuild(t.root);t.s=2;ilMask(t,255);
+    t.root=ilNode(t,t.x0,t.z0,ILS,0,null);t.root.mat=t.mat;ilBuild(t.root);t.s=2;ilMask(t,255);if(bj)ilBinalar(t,bj.b);
     ilKenar(t);
   }catch(e){console.warn("il karosu gelmedi",t.I,t.J,e);t.s=3;setTimeout(()=>{if(t.s===3)t.s=0},20000)}
 }
@@ -96,7 +99,7 @@ function ilKenar(t){ // iç haritanın kenarındaki arazi, il yoluna göre yenid
 }
 function ilFree(t){
   const f=n=>{if(!n)return;if(n.mesh){ilGrp.remove(n.mesh);n.mesh.geometry.dispose()}if(n.own){n.mat.dispose();n.tex.dispose();ilHrLive.delete(n)}if(n.ch)n.ch.forEach(f)};f(t.root);
-  for(const m of t.meshes||[]){ilGrp.remove(m);m.geometry.dispose()}for(const c of t.sub||[])for(const m of c.m)if(m){ilGrp.remove(m);m.geometry.dispose()}
+  for(const m of t.meshes||[]){ilGrp.remove(m);m.geometry.dispose()}if(t.dm){ilGrp.remove(t.dm);t.dm.geometry.dispose()}for(const c of t.sub||[])for(const m of c.m)if(m){ilGrp.remove(m);m.geometry.dispose()}
   if(t.mat){t.mat.dispose();t.tex.dispose()}ilMask(t,0);ilT.delete(ilKey(t.I,t.J));t.s=9;
 }
 function ilMask(t,v){const i=t.I-IL.I0,j=t.J-IL.J0;if(i<0||j<0||i>=IL.I1-IL.I0||j>=IL.J1-IL.J0)return;ilOvMask.image.data[j*(IL.I1-IL.I0)+i]=v;ilOvMask.needsUpdate=true}
@@ -244,6 +247,8 @@ async function initIl(scene){
   }
   // ayrıntılı bölgeden çıkınca: yükseklik, yol yüzeyi, en yakın yola koyma
   const ph0=physH;physH=(x,z,y)=>inRect(x,z)?ph0(x,z,y):ilPhys(x,z,y);
+  const gh0=groundH;groundH=(x,z)=>inRect(x,z)?gh0(x,z):ilPhys(x,z);
+  try{ilAd=await(await fetch("il/b/adlar.json")).json()}catch{}
   const rq0=roadQ;roadQ=(x,z,m)=>inRect(x,z)?rq0(x,z,m)||Math.min(x,z,WW-x,WH-z)<115&&ilRoadQ(x,z):ilRoadQ(x,z);
   if(typeof toRoad==="function"){const tr0=toRoad;toRoad=(x,z,k)=>{if(inRect(x,z))return tr0(x,z,k);const b=ilNear(x,z);if(!b)return tr0(clamp(x,0,WW),clamp(z,0,WH),k);putCar(b.x,b.z,k!==undefined&&Math.cos(k-b.yaw)<0?b.yaw+Math.PI:b.yaw)}}
 }
@@ -253,6 +258,89 @@ function ilNear(x,z){ // yüklü karolarda en yakın yol noktası
 const ilYer=n=>IL&&IL.places.find(p=>p[0]===n&&(p[1]==="town"||p[1]==="city"));
 
 /* ---------- her kare ---------- */
+/* ---------- il binaları, ağaçları, dereleri ---------- */
+let ilAd=[];const ilBYuk=new Set,ilVC=new Map,ILTC=192;
+const ilGz=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u);return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()});
+function ilBinalar(t,L){ // bina planı sehir.js hücrelerine eklenir; çizimi updSehir yapar
+  const k=ilKey(t.I,t.J),ilk=!ilBYuk.has(k),boz=new Set;t.bg=new Set;
+  for(const q of L){
+    const x=q[0]/10+t.x0,z=q[1]/10+t.z0,yaw=q[2]/1000,l=q[3]/10,w=q[4]/10,r=Math.hypot(l,w)/2;
+    for(let j=Math.floor((z-r)/16);j<=Math.floor((z+r)/16);j++)for(let i=Math.floor((x-r)/16);i<=Math.floor((x+r)/16);i++)t.bg.add(j*65536+i);
+    if(!ilk)continue;
+    const s=Math.sin(yaw),c=Math.cos(yaw),Rn=rng((x*31+z*17)|0);let on=0,best=99;
+    for(let f=0;f<4;f++){const a0=[0,0,1,-1][f],b0=[1,-1,0,0][f],h=f<2?l/2:w/2;for(const o of[2,6,12]){const a=a0*(h+o),b=b0*(h+o);if(roadQ(x+a*c+b*s,z-a*s+b*c)){if(o<best){best=o;on=f}break}}}
+    const bol=q[7],kat=q[5],hc=hucre(x,z);
+    hc.y.push({x,z,yaw,l,w,ad:q[8]?ilAd[q[8]-1]||"":"",cat:q[6],on,bol,seed:(x*31+z*17)|0,kat,duk:bol===1&&kat>=3&&best<7&&l*w>60&&Rn()<.6?1:0});
+    addCol({x,z,R:r+1,w:w/2,d:l/2,c,s});if(hc.m)boz.add(hc);
+  }
+  for(const hc of boz){for(const m of hc.m){scene0.remove(m);m.isInstancedMesh?m.dispose():m.geometry.dispose()}hc.m=null}
+  ilBYuk.add(k);
+}
+function ilDereKur(t,L){ // akan dere şeritleri (iç haritadaki derelerle aynı su)
+  let ns=0;for(const[,q]of L)ns+=q.length/3-1;t.dg=new Float32Array(ns*7);t.dh=new Array(IHN*IHN);if(!ns||!W.suMat)return;
+  const p=[],id=[],fl=[],fd=[];let k=0,base=0;
+  for(const[hw10,q]of L){
+    const n=q.length/3,P=[];for(let i=0;i<n;i++)P.push([q[i*3]/10+t.x0,q[i*3+1]/10,q[i*3+2]/10+t.z0]);const hw=hw10/10;let v=0;
+    for(let i=0;i<n;i++){
+      const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],dx=b[0]-a[0],dz=b[2]-a[2],L2=Math.hypot(dx,dz)||1,r=P[i],w=hw*(.85+.3*vnoise(r[0]/40,r[2]/40));if(i)v+=Math.hypot(r[0]-P[i-1][0],r[2]-P[i-1][2]);
+      for(const s of[1,-1]){p.push(r[0]+dz/L2*w*s-t.x0,r[1],r[2]-dx/L2*w*s-t.z0);fl.push(s*w,v,s);fd.push(dx/L2,dz/L2)}
+      if(i){id.push(base+i*2-2,base+i*2-1,base+i*2,base+i*2-1,base+i*2+1,base+i*2);
+        const A=P[i-1],o=k*7;t.dg.set([A[0],A[2],r[0],r[2],A[1],r[1],hw],o);
+        const G=hw+24,x0=Math.max(0,(Math.min(A[0],r[0])-G-t.x0)/IHC|0),x1=Math.min(IHN-1,(Math.max(A[0],r[0])+G-t.x0)/IHC|0),z0=Math.max(0,(Math.min(A[2],r[2])-G-t.z0)/IHC|0),z1=Math.min(IHN-1,(Math.max(A[2],r[2])+G-t.z0)/IHC|0);
+        for(let j=z0;j<=z1;j++)for(let u=x0;u<=x1;u++)(t.dh[j*IHN+u]||(t.dh[j*IHN+u]=[])).push(o);k++}
+    }
+    base+=n*2;
+  }
+  const g=new T3.BufferGeometry(),F=(a,n)=>new T3.Float32BufferAttribute(a,n);g.setAttribute("position",F(p,3));g.setAttribute("fl",F(fl,3));g.setAttribute("fd",F(fd,2));g.setIndex(id);g.computeVertexNormals();g.computeBoundingSphere();
+  const m=new T3.Mesh(g,W.suMat);m.position.set(t.x0,0,t.z0);m.receiveShadow=true;m.renderOrder=2;ilGrp.add(m);t.dm=m;
+}
+function ilDereMi(t,x,z){ // derenin içinde mi (ağaç dikilmesin)
+  const D=t.dh&&t.dh[(((z-t.z0)/IHC)|0)*IHN+(((x-t.x0)/IHC)|0)];if(!D)return false;const g=t.dg;
+  for(const o of D){const ax=g[o],az=g[o+1],bx=g[o+2]-ax,bz=g[o+3]-az,k=clamp(((x-ax)*bx+(z-az)*bz)/(bx*bx+bz*bz+1e-6),0,1);if(Math.hypot(x-ax-bx*k,z-az-bz*k)<g[o+6]+2.5)return true}return false;
+}
+function ilAgac(ci,cj){
+  const R=rng(ci*7919+cj*104729+7),x0=ci*ILTC,z0=cj*ILTC,cx=x0+ILTC/2,cz=z0+ILTC/2,P=[],D=[],K=[],st=8.2,n=ILTC/st|0,cy=ilH(cx,cz);
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+    const x=x0+(i+R())*st,z=z0+(j+R())*st,r=R(),r2=R(),r3=R();
+    if(inRect(x,z))continue;const t=ilTile(x,z);if(!t||!t.F)continue;
+    const u=clamp((x-t.x0)/ICM|0,0,255),v=clamp((z-t.z0)/ICM|0,0,255),q=t.F[v*256+u],f=(q&127)/127;
+    if(r>f*.97||t.bg&&t.bg.has(Math.floor(z/16)*65536+Math.floor(x/16))||ilRoad(x,z)&&IRQ.e<(IRQ.c>=2?2.6:4.5)||ilDereMi(t,x,z))continue;
+    const y=ilPhys(x,z),con=q&128?r2<.85:r2<.12,s=(con?.8+r3*.75:.75+r3*.6)*(.72+f*.38);
+    (con?P:D).push({x,y:y-.2,z,a:R()*6.3,s,sy:s*(.9+r*.35),c:new T3.Color().setHSL(con?.34+r*.05:.235+r3*.06,con?.34:.46,con?.13+r3*.07:.2+r*.09)});
+  }
+  for(let i=0;i<10;i++){const x=x0+R()*ILTC,z=z0+R()*ILTC,s=.25+R()**3*1.6,t=ilTile(x,z);if(inRect(x,z)||!t||!t.H||ilRoad(x,z)&&IRQ.e<3)continue;K.push({x,y:ilPhys(x,z),z,a:R()*6,tx:R()*6,s,sy:s*.7,c:new T3.Color().setHSL(.1,.1,.32+R()*.2)})}
+  return{x:cx,z:cz,P:inst(tg.pf,vegMat,P,cx,cz,cy,false),D:inst(tg.df,vegMat,D,cx,cz,cy,false),K:inst(tg.rk,vegMat,K,cx,cz,cy,true)};
+}
+function updIlVeg(cam,ms){
+  if(!IL)return 0;const rad=W.hafif?500:[600,1000,1500][W.quality],near=[170,230,310][W.quality],t0=performance.now(),r=Math.ceil(rad/ILTC),ci=Math.floor(cam.x/ILTC),cj=Math.floor(cam.z/ILTC),want=[];
+  for(let j=cj-r;j<=cj+r;j++)for(let i=ci-r;i<=ci+r;i++){
+    const x0=i*ILTC,z0=j*ILTC;if(x0>=0&&z0>=0&&x0+ILTC<=WW&&z0+ILTC<=WH)continue;
+    const d=Math.hypot(x0+ILTC/2-cam.x,z0+ILTC/2-cam.z),k=(j+4096)*8192+i+4096;if(d>rad||ilVC.has(k))continue;
+    let ok=true;for(const[a,b]of[[x0,z0],[x0+ILTC,z0],[x0,z0+ILTC],[x0+ILTC,z0+ILTC]]){if(inRect(a,b))continue;const t=ilTile(a,b);if(!t||t.s!==2&&!t.ic){ok=false;break}}if(ok)want.push([d,k,i,j]);
+  }
+  want.sort((a,b)=>a[0]-b[0]);let c=0;
+  for(const[,k,i,j]of want){ilVC.set(k,ilAgac(i,j));c++;if(performance.now()-t0>ms)break}
+  for(const[k,q]of ilVC){
+    const d=Math.hypot(q.x-cam.x,q.z-cam.z);if(d>rad+260){drop(q.P);drop(q.D);drop(q.K);ilVC.delete(k);continue}
+    const nr=d<near,lf=nr&&W.quality,mt=lf?leafMat:vegMat;if(q.P){q.P.geometry=lf?tg.pl:nr?tg.pn:tg.pf;q.P.material=mt;q.P.castShadow=nr}if(q.D){q.D.geometry=lf?tg.dl:nr?tg.dn:tg.df;q.D.material=mt;q.D.castShadow=nr}if(q.K)q.K.visible=d<420;
+  }
+  return want.length-c;
+}
+function ilHarita(m){ // büyük harita: bütün il, uydu genel görünümü, ana yollar, ilçe ve köy adları
+  const x0=IL.I0*ILS,z0=IL.J0*ILS,w=(IL.I1-IL.I0)*ILS,h=(IL.J1-IL.J0)*ILS;m.width=1500;m.height=Math.round(1500*h/w);m.style.width=`min(100%,calc((100dvh - 124px)*${(w/h).toFixed(3)}))`;
+  const c=m.getContext("2d"),k=m.width/w,X=x=>(x-x0)*k,Z=z=>(z-z0)*k;c.fillStyle="#1d4f7a";c.fillRect(0,0,m.width,m.height);
+  if(ilOvImg)c.drawImage(ilOvImg,0,0,m.width,m.height);if(typeof macro!=="undefined"&&macro)c.drawImage(macro,X(0),Z(0),WW*k,WH*k);
+  c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=1.5;c.setLineDash([6,5]);c.strokeRect(X(0),Z(0),WW*k,WH*k);c.setLineDash([]);
+  c.lineCap=c.lineJoin="round";for(const[cl,col,wd]of[[1,"rgba(255,248,230,.85)",1.6],[0,"#fff",2.8]]){c.strokeStyle=col;c.lineWidth=wd;c.beginPath();for(const[q,p]of IL.mini)if(q===cl){c.moveTo(X(p[0]),Z(p[1]));for(let i=2;i<p.length;i+=2)c.lineTo(X(p[i]),Z(p[i+1]))}c.stroke()}
+  c.strokeStyle="#fff";c.lineWidth=2.2;c.beginPath();for(const[q,l]of MAPD.roads)if(q===0||q===5){c.moveTo(X(nx[l[0]]),Z(nz[l[0]]));for(const n of l)c.lineTo(X(nx[n]),Z(nz[n]))}c.stroke();
+  c.textAlign="center";c.textBaseline="middle";const dolu=[],L=[...IL.places,...MAPD.places].filter(p=>p[1]!=="neighbourhood"&&p[1]!=="suburb"),ilce=new Set(STARTS.slice(5).concat(["Ardanuç"]));
+  L.sort((a,b)=>(ilce.has(b[0])?2:b[1]==="village"?1:0)-(ilce.has(a[0])?2:a[1]==="village"?1:0));
+  for(const p of L){const il=ilce.has(p[0]),f=il?26:13,x=X(p[2]),y=Z(p[3]);c.font=`800 ${f}px Overpass,Arial`;const tw=c.measureText(p[0]).width+(il?16:8);
+    if(dolu.some(q=>Math.abs(q[0]-x)<(q[2]+tw)/2+2&&Math.abs(q[1]-y)<(q[3]+f)*.62))continue;dolu.push([x,y,tw,f]);
+    if(il){c.fillStyle="#e23b2e";c.beginPath();c.roundRect(x-tw/2,y-f*.68,tw,f*1.36,6);c.fill();c.fillStyle="#fff"}else{c.fillStyle="rgba(10,40,70,.72)";c.beginPath();c.roundRect(x-tw/2,y-f*.62,tw,f*1.24,4);c.fill();c.fillStyle="#fff"}c.fillText(p[0],x,y+1)}
+  c.fillStyle="#e23b2e";c.strokeStyle="#fff";c.lineWidth=4;c.beginPath();c.arc(X(car.x),Z(car.z),10,0,7);c.fill();c.stroke();
+  return{x0,z0,w,h};
+}
 function updIl(cam,ms){
   if(!IL)return 0;ilT0++;const R=W.tel?6500:9500,I0=Math.floor((cam.x-R)/ILS),I1=Math.floor((cam.x+R)/ILS),J0=Math.floor((cam.z-R)/ILS),J1=Math.floor((cam.z+R)/ILS);
   let busy=0,loading=0;for(const t of ilT.values())if(t.s===1)loading++;

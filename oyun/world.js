@@ -99,6 +99,18 @@ async function initHeights(){
     q.w=MAPD.sw&&MAPD.sw[MAPD.streams.indexOf(s)]?1:0;streams.push(q);for(const a of q)splat(a[0],a[1],a[2]-(q.w?2.6:1.2),q.w?30:24);
   }
   apply(4,24);await tick();
+  // dere yatağı hep aşağı aksın; Cehennem Deresi'nde dik duvarlı derin kanyon (41°07'59"K 42°02'58"D, ~70 m genişlik, ~200 m derinlik)
+  for(const q of streams){
+    const n=q.length,ters=q[0][2]<q[n-1][2];let m=1e9;
+    for(let k=0;k<n;k++){const p=q[ters?n-1-k:k];m=Math.min(m,p[2]);p[2]=m}
+    for(let k=0;k<n;k++){const p=q[k],kd=Math.hypot(p[0]-6857,p[1]-1395),kn=1-sst(1300,2200,kd),fw=lerp(q.w?9:4.5,13,kn),sl=lerp(1.5,4.5,kn),md=lerp(40,230,kn),bed=p[2]-(q.w?2.6:1.2),R=fw+md/sl;
+      const r=Math.ceil(R/S),ci=Math.floor(p[0]/S),cj=Math.floor(p[1]/S);
+      for(let j=Math.max(0,cj-r);j<=Math.min(BH-1,cj+r);j++)for(let i=Math.max(0,ci-r);i<=Math.min(BW-1,ci+r);i++){
+        const x=(i+.5)*S,z=(j+.5)*S,d=Math.hypot(x-p[0],z-p[1]);if(d>R)continue;const kk=j*BW+i,tg=bed+Math.max(0,d-fw)*sl+(vnoise(x/9,z/9)-.5)*kn*6;
+        if(tg<B[kk])B[kk]=Math.max(tg,B[kk]-md);
+      }}
+  }
+  await tick();
   for(const[c,l,nm]of MAPD.roads)for(let i=0;i<l.length-1;i++){
     if(l[i]===l[i+1])continue;
     const k=sa.length,a=l[i],b=l[i+1],G=c===5?20:15;sa.push(a);sb.push(b);sc.push(c);sn.push(nm||0);if(c===0&&brN.has(a)&&brN.has(b)){brS.push(k);continue}
@@ -110,6 +122,11 @@ async function initHeights(){
   for(const q of streams)if(q.w)for(const p of q)if(!(roadQ(p[0],p[1])&&Q.e<4.5))splat(p[0],p[1],p[2]-2.8,16);apply(4,14);
   // viyadüğün altında dere yatağını yol düzlemesinden sonra yeniden aç
   if(brS.length){const bx=nx[sa[brS[0]]],bz=nz[sa[brS[0]]];for(const q of streams)for(const a of q)if(Math.hypot(a[0]-bx,a[1]-bz)<400&&!(roadQ(a[0],a[1],18)&&Q.e<12))splat(a[0],a[1],a[2]-1.6,18);apply(4,18)}
+  // su yüzeyi son arazi yatağının hemen üstünde kalsın (havada akan dere olmasın); yol geçişlerinde komşu noktalardan alınır
+  for(const q of streams){const off=q.w?1.7:.75,gb=(x,z)=>baseH(x,z)+bump(x,z),T=q.map((p,i)=>{const a=q[Math.max(0,i-1)],b=q[Math.min(q.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1,w=(q.w?6.2:3.4)*.8;
+      const y=Math.min(gb(p[0],p[1])+.3,gb(p[0]+dz/L*w,p[1]-dx/L*w)+.6,gb(p[0]-dz/L*w,p[1]+dx/L*w)+.6)+off;return roadQ(p[0],p[1])&&Q.e<6?Math.min(y,Q.h-1.2+off):y});
+    for(let i=0;i<q.length;i++)q[i][2]=Math.min(q[i][2],T[i]);
+    for(let n=0;n<2;n++)for(let i=1;i<q.length-1;i++)if(T[i]===1e9)q[i][2]=Math.min(q[i][2],Math.max(q[i-1][2],q[i+1][2]))}
 }
 const forestAt=(x,z)=>forest[clamp(z/S/2|0,0,BH/2-1)*(BW/2)+clamp(x/S/2|0,0,BW/2-1)]/255;
 
@@ -411,7 +428,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb*(.8+.45*h0),vec3(.8,.85,.84),clamp(kopuk,0
       .replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
 {vec3 T=vec3(vFd.x,0.,vFd.y),S=vec3(vFd.y,0.,-vFd.x);vec3 nw=normalize(vec3(0.,1.,0.)-(hu*S+hv*T)*2.6);normal=normalize((viewMatrix*vec4(nw,0.)).xyz);}`)
       .replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.6,clamp(kopuk,0.,1.));")};
-  if(typeof A_MAT!=="undefined"){wm.envMap=typeof cevreT!=="undefined"?cevreT:null;A_MAT.push(wm)}
+  if(typeof A_MAT!=="undefined"){wm.envMap=typeof cevreT!=="undefined"?cevreT:null;A_MAT.push(wm)}W.suMat=wm;
   for(const s of streams){
     const p=[],id=[],fl=[],fd=[],o=s[0],yon=s[0][2]>=s[s.length-1][2]?1:-1;let v=0;
     s.forEach((q,i)=>{const a=s[Math.max(0,i-1)],b=s[Math.min(s.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1,w=(s.w?6.2:3.4)+vnoise(i/5,3)*1.6;if(i)v+=Math.hypot(q[0]-s[i-1][0],q[1]-s[i-1][1]);

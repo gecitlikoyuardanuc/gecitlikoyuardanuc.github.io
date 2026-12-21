@@ -128,7 +128,7 @@ function sokak(row,c,ox,oy,oz,grp){
 }
 
 /* ---------- plan: her yapının yeri, katı, çatısı ---------- */
-const hucre=(x,z)=>{const i=x/SC|0,j=z/SC|0,k=j*1000+i;let c=sCells.get(k);if(!c)sCells.set(k,c={x:(i+.5)*SC,z:(j+.5)*SC,y:[],f:[],arac:[],m:null});return c};
+const hucre=(x,z)=>{const i=Math.floor(x/SC),j=Math.floor(z/SC),k=j*1000+i;let c=sCells.get(k);if(!c)sCells.set(k,c={x:(i+.5)*SC,z:(j+.5)*SC,y:[],f:[],arac:[],m:null});return c};
 const CADDE=new Set(["Atatürk Caddesi","Hükümet Caddesi","7 Mart Caddesi"]);
 function planSehir(){
   const mx=1141*S,mz=372*S;
