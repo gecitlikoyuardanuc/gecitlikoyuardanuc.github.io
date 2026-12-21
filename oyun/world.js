@@ -436,6 +436,39 @@ diffuseColor.rgb=mix(diffuseColor.rgb*(.8+.45*h0),vec3(.8,.85,.84),clamp(kopuk,0
       if(i)id.push(i*2-2,i*2-1,i*2,i*2-1,i*2+1,i*2)});
     const g=new T3.BufferGeometry();g.setAttribute("position",F(p));g.setAttribute("fl",F(fl));g.setAttribute("fd",new T3.Float32BufferAttribute(fd,2));g.setIndex(id);g.computeVertexNormals();const m=new T3.Mesh(g,wm);m.position.set(o[0],o[2],o[1]);m.receiveShadow=true;scene.add(m);
   }
+  kanyonDuvar(scene);
+}
+// Cehennem Deresi Kanyonu: dik, katmanlı kireç taşı duvarlar (yolun geçtiği yerde duvar yok)
+function kanyonDuvar(scene){
+  const KX=6857,KZ=1395,s=streams.map(q=>[q,Math.min(...q.map(p=>Math.hypot(p[0]-KX,p[1]-KZ)))]).sort((a,b)=>a[1]-b[1])[0];if(!s||s[1]>600)return;
+  const q=s[0],R=rng(91),tex=ctex(cv(512,1024,(d,w,h)=>{ // kireç taşı: yatay katmanlar, dikey su izleri, çatlaklar
+    d.fillStyle="#c4a888";d.fillRect(0,0,w,h);
+    for(let y=0;y<h;){const t=6+R()*34,c=150+R()*70|0;d.fillStyle=`rgb(${c},${c-20|0},${c-48|0})`;d.fillRect(0,y,w,t);d.fillStyle="rgba(60,50,40,.35)";d.fillRect(0,y+t-1.5,w,1.5);y+=t}
+    for(let i=0;i<70;i++){const x=R()*w,l=60+R()*500,y=R()*h,g=d.createLinearGradient(0,y,0,y+l);g.addColorStop(0,"rgba(70,62,52,0)");g.addColorStop(.3,`rgba(70,62,52,${.15+R()*.3})`);g.addColorStop(1,"rgba(70,62,52,0)");d.fillStyle=g;d.fillRect(x,y,2+R()*9,l)}
+    d.strokeStyle="rgba(40,34,28,.55)";for(let i=0;i<120;i++){d.lineWidth=.6+R()*1.6;d.beginPath();let x=R()*w,y=R()*h;d.moveTo(x,y);for(let k=0;k<5;k++){x+=(R()-.5)*14;y+=6+R()*16;d.lineTo(x,y)}d.stroke()}
+    for(let i=0;i<220;i++){d.fillStyle=`rgba(${R()<.5?"255,250,235":"40,36,30"},${.08+R()*.14})`;d.beginPath();d.ellipse(R()*w,R()*h,3+R()*16,2+R()*8,0,0,7);d.fill()}
+    for(let i=0;i<40;i++){d.fillStyle=`rgba(60,80,40,${.2+R()*.3})`;d.beginPath();d.ellipse(R()*w,R()*h,4+R()*10,3+R()*7,0,0,7);d.fill()}
+  }),true);
+  const mat=new T3.MeshStandardMaterial({map:tex,roughness:.93,metalness:0,side:T3.DoubleSide});
+  const NR=14,p=[],uv=[],id=[];let col=0;
+  for(const sd of[1,-1]){
+    let run=[];const bit=()=>{if(run.length>2){const b=p.length/3;run.forEach((c,ci)=>{for(let r=0;r<=NR;r++){const v=c[r];p.push(...v.p);uv.push(v.u,v.v)}if(ci){const a0=b+(ci-1)*(NR+1),a1=b+ci*(NR+1);for(let r=0;r<NR;r++)sd>0?id.push(a0+r,a1+r,a0+r+1,a1+r,a1+r+1,a0+r+1):id.push(a0+r,a0+r+1,a1+r,a1+r,a0+r+1,a1+r+1)}});col+=run.length}run=[]};
+    let u=0;
+    for(let i=0;i<q.length;i++){
+      const c=q[i],kd=Math.hypot(c[0]-KX,c[1]-KZ),kn=1-sst(1300,2200,kd);if(kn<.5){bit();continue}
+      const a=q[Math.max(0,i-1)],b=q[Math.min(q.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1,nx2=dz/L*sd,nz2=-dx/L*sd;if(i)u+=Math.hypot(c[0]-q[i-1][0],c[1]-q[i-1][1]);
+      const fw=lerp(q.w?9:4.5,13,kn),bed=c[2]-(q.w?2.6:1.2)-1.5;let yol=false,top=bed;
+      for(let e=fw-2;e<fw+70;e+=4){const x=c[0]+nx2*e,z=c[1]+nz2*e;if(roadQ(x,z)&&Q.e<5){yol=true;break}top=Math.max(top,baseH(x,z))}
+      const H=Math.min(top-bed,230);if(yol||H<18){bit();continue}
+      const C=[];for(let r=0;r<=NR;r++){const f=r/NR,y=bed+H*f+(r===NR?3:0),n=(vnoise(u/11,y/9)-.5)*5+(vnoise(u/3,y/2.5)-.5)*1.8,
+        off=fw-.5+H*f/5.2-Math.abs(n)*.8+(r===NR?H/9:0);C.push({p:[c[0]+nx2*off,y,c[1]+nz2*off],u:u/24,v:y/30})}
+      run.push(C);
+    }
+    bit();
+  }
+  if(!col)return;
+  const g=new T3.BufferGeometry();g.setAttribute("position",new T3.Float32BufferAttribute(p,3));g.setAttribute("uv",new T3.Float32BufferAttribute(uv,2));g.setIndex(id);g.computeVertexNormals();g.computeBoundingSphere();
+  const m=new T3.Mesh(g,mat);m.castShadow=m.receiveShadow=true;scene.add(m);W.kanyon=col;
 }
 
 /* ---------- sabit engeller ---------- */
@@ -623,6 +656,7 @@ function buildTrees(ci,cj){
       if(f>.5){if(r>.93||lumPx[v*LW+u]>Math.max(av*1.25,74))continue}
       else{if(b>av*.74||b>88||r>.8||baseH(x,z)>2300)continue;x=(bu+.2+r2*.6)/LW*WW;z=(bv+.2+r3*.6)/LH*WH;if(outside(x,z))continue}
     }else if(r>f*.92+(f<.5&&baseH(x,z)<2250?.018:0))continue;
+    if(Math.abs(x-6857)<2400&&Math.abs(z-1395)<2400&&W.kanyon&&Math.abs(baseH(x+3,z)-baseH(x-3,z))+Math.abs(baseH(x,z+3)-baseH(x,z-3))>6.5)continue; // kanyon duvarında ağaç olmaz
     if(roadQ(x,z)&&Q.e<(Q.c>3?3.2:Q.c?2.6:5)||brS.length&&Math.abs(x-nx[sa[brS[0]]])<220&&deckQ(x,z,10)||hs.some(h=>Math.hypot(h.x-x,h.z-z)<h.r+2.5))continue;
     const y=groundH(x,z),con=r2<(lumPx&&f<.5?.1:.3)+sst(1250,1750,y)*(lumPx&&f<.5?.35:.6),s=(con?.8+r3*.75:.75+r3*.6)*(lumPx?(f<.5?.38+r*.3:.9):f<.3?.7:1);
     const c=new T3.Color().setHSL(con?.34+r*.05:.235+r3*.06,con?.34:.46,con?.13+r3*.07:.2+r*.09);(con?P:D).push({x,y:y-.2,z,a:R()*6.3,s,sy:s*(.9+r*.35),c});
